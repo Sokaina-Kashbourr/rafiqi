@@ -6,15 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Subject extends Model
 {
-    protected $fillable = [
-        'name',
-        'stream',
-    ];
+    protected $fillable = ['name','stream'];
 
     public function chapters()
     {
-        return $this->hasMany(Chapter::class, 'subject_id','id');
+        return $this->hasMany(Chapter::class);
     }
+
 
     public function courses()
     {

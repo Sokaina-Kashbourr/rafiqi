@@ -7,13 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 class Quiz extends Model
 {
     protected $fillable = [
-        'student_id',
-        'chapters', // JSON array of chapter IDs included in the quiz
-        'num_of_questions',
-        'level',
-        'status',
-        
+        'student_id','chapters','num_of_questions','level','status'
     ];
+
+    protected $casts = [
+        'chapters' => 'array'
+    ];
+
 
     // Define relationship with Student model
     public function student()

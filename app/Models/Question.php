@@ -7,15 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 class Question extends Model
 {
     protected $fillable = [
-        'chapter_id',
-        'topic',
-        'question_type',
-        'level',
-        'question_text',
-        'options',
-        'correct_option',
-        
+        'chapter_id','question_text','question_type',
+        'level','options','correct_option'
     ];
+
+    protected $casts = [
+        'options' => 'array'
+    ];
+
+
 
     // Define relationship with Chapter model
     public function chapter()

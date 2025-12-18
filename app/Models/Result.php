@@ -7,12 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 class Result extends Model
 {
     protected $fillable = [
-        'quiz_id',
-        'student_id',
-        'score',
-        'completed_at',
-        'meta',
+        'quiz_id','student_id','score','completed_at','meta'
     ];
+
+    protected $casts = [
+        'meta' => 'array',
+        'completed_at' => 'datetime'
+    ];
+
 
     // Define relationship with Quiz & Stident model
     public function quiz()

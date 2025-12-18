@@ -1,33 +1,99 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\SubjectController as AdminSubjectController;
-use App\Http\Controllers\Admin\ChapterController as AdminChapterController;
-use App\Http\Controllers\Admin\CenterController as AdminCenterController;
-use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
-use App\Http\Controllers\Admin\StudentController as AdminStudentController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Student\AuthController as StudentAuth;
+use App\Http\Controllers\Center\AuthController as CenterAuth;
+use App\Http\Controllers\Student\QuizController;
+use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\CenterController;
+use App\Http\Controllers\Center\CourseController;
+use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\Admin\ChapterController;
+use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\Center\ProfileController as CenterProfile;
+use App\Http\Controllers\Student\CenterController as StudentCenter;
+use App\Http\Controllers\Student\CourseController as StudentCourse;
+use App\Http\Controllers\Student\SubjectController as StudentSubject;
+use App\Http\Controllers\Student\ChapterController as StudentChapter;
 
-use App\Http\Controllers\Student\ChapterController as StudentChapterController;
-use App\Http\Controllers\Student\CenterController as StudentCenterController;
-use App\Http\Controllers\Student\CourseController as StudentCourseController;
+// General Auth Routes
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
+// Student Auth Routes
+Route::prefix('student')->group(function () {
+    Route::post('/register', [StudentAuth::class, 'register']);
+    Route::post('/login', [StudentAuth::class, 'login']);
+});
 
+// Center Auth Routes
+Route::prefix('center')->group(function () {
+    Route::post('/register', [CenterAuth::class, 'register']);
+    Route::post('/login', [CenterAuth::class, 'login']);
+});
 
+// Protected Routes
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
+// Admin Routes
+Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
+    // Manage Students
+    Route::get('/students', [StudentController::class, 'index']);
 
-})->middleware('auth:sanctum');
+    // Manage Centers
+    Route::get('/centers', [CenterController::class, 'index']);
+    Route::post('/centers/{id}/approve', [CenterController::class, 'approve']);
+    Route::post('/centers/{id}/block', [CenterController::class, 'block']);
 
-Route::apiResource('students', AdminStudentController::class);
-Route::apiResource('centers', AdminCenterController::class);
-Route::apiResource('subjects', AdminSubjectController::class);
-Route::apiResource('/subjects/{subjectId}/chapters', AdminChapterController::class);
-Route::apiResource('/subjects/{subjectId}/chapters/{chapterId}/questions', AdminQuestionController::class);
+    // Manage Subjects
+    Route::apiResource('/subjects', SubjectController::class);
 
+    // Manage Chapters under Subjects
+    Route::get('/subjects/{subjectId}/chapters', [ChapterController::class, 'index']);
+    Route::post('/subjects/{subjectId}/chapters', [ChapterController::class, 'store']);
+    Route::get('/subjects/{subjectId}/chapters/{chapterId}', [ChapterController::class, 'show']);
+    Route::put('/subjects/{subjectId}/chapters/{chapterId}', [ChapterController::class, 'update']);
+    Route::delete('/subjects/{subjectId}/chapters/{chapterId}', [ChapterController::class, 'destroy']);
 
+    // Manage Questions under Chapters
+    Route::get('/subjects/{subjectId}/chapters/{chapterId}/questions', [QuestionController::class, 'index']);
+    Route::post('/subjects/{subjectId}/chapters/{chapterId}/questions', [QuestionController::class, 'store']);
+    Route::get('/questions/{id}', [QuestionController::class, 'show']);
+    Route::put('/subjects/{subjectId}/chapters/{chapterId}/questions/{questionId}', [QuestionController::class, 'update']);
+    Route::delete('/subjects/{subjectId}/chapters/{chapterId}/questions/{questionId}', [QuestionController::class, 'destroy']);
+});
 
-// Route::apiResource('centers', StudentCenterController::class);
-// Route::apiResource('chapters', StudentChapterController::class);
-// Route::apiResource('courses', StudentCourseController::class);
+// Center Routes
+Route::middleware(['auth:sanctum', 'center'])->prefix('center')->group(function () {
+    // Profile Management
+    Route::get('/profile/{id}', [CenterProfile::class, 'show']);
+    Route::put('/profile/{id}', [CenterProfile::class, 'update']);
+    Route::delete('/profile/{id}', [CenterProfile::class, 'destroy']);
+
+    // Course Management
+    Route::get('/courses', [CourseController::class, 'index']);
+    Route::post('/courses', [CourseController::class, 'store']);
+});
+
+// Student Routes
+Route::middleware(['auth:sanctum', 'student'])->prefix('student')->group(function () {
+    // View Centers
+    Route::get('/centers', [StudentCenter::class, 'index']);
+    Route::get('/centers/{id}', [StudentCenter::class, 'show']);
+
+    // View Courses
+    Route::get('/courses', [StudentCourse::class, 'index']);
+    Route::get('/courses/{id}', [StudentCourse::class, 'show']);
+
+    // View Subjects (filtered by stream)
+    Route::get('/subjects', [StudentSubject::class, 'index']);
+    Route::get('/subjects/{id}', [StudentSubject::class, 'show']);
+
+    // View Chapters
+    Route::get('/chapters/{id}', [StudentChapter::class, 'show']);
+
+    // Quiz
+    Route::post('/quizzes', [QuizController::class, 'store']);
+    Route::post('/quizzes/{quiz}/submit', [QuizController::class, 'submit']);
+});
+

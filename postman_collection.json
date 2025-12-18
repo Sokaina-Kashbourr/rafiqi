@@ -1,0 +1,890 @@
+{
+  "info": {
+    "name": "Rafiq Platform API",
+    "description": "API collection for Rafiq Platform with roles: Admin, Center, Student",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/rafiq_platform/public",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "center_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "student_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "subject_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "chapter_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "question_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "center_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "student_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "course_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "quiz_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "General",
+      "item": [
+        {
+          "name": "Login (Admin/Other)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"adminuser\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  var jsonData = pm.response.json();",
+                  "  pm.collectionVariables.set(\"admin_token\", jsonData.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Get All Subjects",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects"]
+            }
+          }
+        },
+        {
+          "name": "Create Subject",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mathematics\",\n  \"stream\": \"science\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects"]
+            }
+          }
+        },
+        {
+          "name": "Get Subject",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Subject",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Mathematics\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Subject",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Chapters for Subject",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}/chapters",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}", "chapters"]
+            }
+          }
+        },
+        {
+          "name": "Create Chapter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order\": 1,\n  \"title\": \"Introduction\",\n  \"description\": \"Basic concepts\",\n  \"video_url\": \"https://example.com/video\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}/chapters",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}", "chapters"]
+            }
+          }
+        },
+        {
+          "name": "Get Chapter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}/chapters/{{chapter_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}", "chapters", "{{chapter_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Chapter",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Introduction\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}/chapters/{{chapter_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}", "chapters", "{{chapter_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Chapter",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}/chapters/{{chapter_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}", "chapters", "{{chapter_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Questions for Chapter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}/chapters/{{chapter_id}}/questions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}", "chapters", "{{chapter_id}}", "questions"]
+            }
+          }
+        },
+        {
+          "name": "Create Question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_text\": \"What is 2+2?\",\n  \"question_type\": \"mcq\",\n  \"level\": \"medium\",\n  \"options\": [\"3\", \"4\", \"5\"],\n  \"correct_option\": \"4\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}/chapters/{{chapter_id}}/questions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}", "chapters", "{{chapter_id}}", "questions"]
+            }
+          }
+        },
+        {
+          "name": "Get Question",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}/chapters/{{chapter_id}}/questions/{{question_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}", "chapters", "{{chapter_id}}", "questions", "{{question_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Question",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_text\": \"What is 3+3?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}/chapters/{{chapter_id}}/questions/{{question_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}", "chapters", "{{chapter_id}}", "questions", "{{question_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Question",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/subjects/{{subject_id}}/chapters/{{chapter_id}}/questions/{{question_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "subjects", "{{subject_id}}", "chapters", "{{chapter_id}}", "questions", "{{question_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get All Students",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/students",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "students"]
+            }
+          }
+        },
+        {
+          "name": "Get All Centers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/centers",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "centers"]
+            }
+          }
+        },
+        {
+          "name": "Approve Center",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/centers/approve/{{center_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "centers", "approve", "{{center_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Block Center",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/centers/block/{{center_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "centers", "block", "{{center_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Center",
+      "item": [
+        {
+          "name": "Register Center",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Center Name\",\n  \"username\": \"centeruser\",\n  \"password\": \"password123\",\n  \"location\": \"City\",\n  \"phone_number\": \"1234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/center/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "center", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login Center",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"centeruser\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/center/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "center", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  var jsonData = pm.response.json();",
+                  "  pm.collectionVariables.set(\"center_token\", jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Center Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{center_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/center/profile/{{center_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "center", "profile", "{{center_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Center Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{center_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"New City\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/center/profile/{{center_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "center", "profile", "{{center_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Center Profile",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{center_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/center/profile/{{center_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "center", "profile", "{{center_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Center Courses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{center_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/center/courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "center", "courses"]
+            }
+          }
+        },
+        {
+          "name": "Create Course",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{center_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject_id\": 1,\n  \"title\": \"Math Course\",\n  \"teacher\": \"Teacher Name\",\n  \"start_date\": \"2025-12-20\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/center/courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "center", "courses"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Student",
+      "item": [
+        {
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Student Name\",\n  \"username\": \"studentuser\",\n  \"password\": \"password123\",\n  \"email\": \"student@example.com\",\n  \"stream\": \"science\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/student/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "student", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"studentuser\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/student/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "student", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  var jsonData = pm.response.json();",
+                  "  pm.collectionVariables.set(\"student_token\", jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Student Subjects",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/student/subjects",
+              "host": ["{{base_url}}"],
+              "path": ["api", "student", "subjects"]
+            }
+          }
+        },
+        {
+          "name": "Get Chapters for Subject",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/student/subjects/{{subject_id}}/chapters",
+              "host": ["{{base_url}}"],
+              "path": ["api", "student", "subjects", "{{subject_id}}", "chapters"]
+            }
+          }
+        },
+        {
+          "name": "Get Student Courses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/student/courses",
+              "host": ["{{base_url}}"],
+              "path": ["api", "student", "courses"]
+            }
+          }
+        },
+        
+        {
+          "name": "Create Quiz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"chapters\": [1, 2],\n  \"num_of_questions\": 5,\n  \"level\": \"medium\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/student/quizzes",
+              "host": ["{{base_url}}"],
+              "path": ["api", "student", "quizzes"]
+            }
+          }
+        },
+        {
+          "name": "Submit Quiz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"answers\": [\n    {\"question_id\": 1, \"answer\": \"4\"},\n    {\"question_id\": 2, \"answer\": \"True\"}\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/student/quizzes/{{quiz_id}}/submit",
+              "host": ["{{base_url}}"],
+              "path": ["api", "student", "quizzes", "{{quiz_id}}", "submit"]
+            }
+          }
+        },
+        {
+          "name": "Get Student Results",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{student_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/student/results",
+              "host": ["{{base_url}}"],
+              "path": ["api", "student", "results"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

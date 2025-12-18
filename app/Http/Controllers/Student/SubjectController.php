@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Subject;
 use Illuminate\Http\Request;
 
 class SubjectController extends Controller
@@ -12,7 +13,10 @@ class SubjectController extends Controller
      */
     public function index()
     {
-        //
+        $student = auth()->user()->student;
+        dd($student);
+        $subjects = Subject::where('stream', $student->stream)->get();
+        return response()->json($subjects);
     }
 
     /**
@@ -36,7 +40,13 @@ class SubjectController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $student = auth()->user()->student;
+        dd($student);
+        $subject = Subject::with('chapters')->findOrFail($id);
+        if ($subject->stream !== $student->stream) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+        return response()->json($subject);
     }
 
     /**

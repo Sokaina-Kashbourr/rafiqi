@@ -4,52 +4,60 @@ namespace App\Http\Controllers\Center;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use App\Models\User;
+use App\Models\Center;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function signup(Request $request)
+    public function register(Request $request)
     {
-        $inputs = $request->validate([
-            //user
-            'name'=>['required','string'],
-            'username'=>['required','unique:users','string'],
-            'password'=>['required','min:8'],
-            // center
-            'decription'=>['required','string'],
-            'location'=>['required','string','max:500'],
-            'phone_number'=>['required','string','min:9']
+        $data = $request->validate([
+            'name' => 'required',
+            'username' => 'required|unique:users',
+            'password' => 'required|min:6',
+            'location' => 'required',
+            'phone_number' => 'required'
         ]);
 
-        $inputs['role'] = 'center';
-        $inputs['status'] = 'pending';
-        $inputs['password'] = Hash::make($inputs['password']);
+        $user = User::create([
+            'name' => $data['name'],
+            'username' => $data['username'],
+            'password' => Hash::make($data['password']),
+            'role' => 'center',
+            'status' => 'pending'
+        ]);
 
-        try {
-            // Start the transaction
-            $user = DB::transaction(function () use ($inputs) {
-                // create the User
-                $user = User::create($inputs);
-                //create the related profile center
-                $user->center()->create($inputs);
+        Center::create([
+            'user_id' => $user->id,
+            'location' => $data['location'],
+            'phone_number' => $data['phone_number']
+        ]);
 
-                return $user;
-            });
+        return response()->json(['message' => 'Center registered, waiting approval']);
+    }
 
-            return response()->json([
-                'message'=>'you ware signup wait for approve'
-                // 'user' => $user->load('center')
-            ], 201);
+    public function login(Request $request)
+    {
+        $request->validate([
+            'username' => 'required',
+            'password' => 'required'
+        ]);
 
-        } catch (\Exception $e) {
+        $user = User::where('username', $request->username)
+            ->where('role', 'center')
+            ->first();
 
-            return response()->json([
-                'message' => 'Signup failed',
-                'error' => $e->getMessage()
-            ], 500);
+        if (!$user || !Hash::check($request->password, $user->password)) {
+            return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
+        if ($user->status !== 'approve') {
+            return response()->json(['message' => 'Account not approved'], 403);
+        }
+
+        return response()->json([
+            'token' => $user->createToken('center')->plainTextToken
+        ]);
     }
 }

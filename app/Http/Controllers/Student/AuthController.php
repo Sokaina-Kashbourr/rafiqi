@@ -4,54 +4,60 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use App\Models\User;
-
-
+use App\Models\Student;
+use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    public function signup(Request $request)
+    public function register(Request $request)
     {
-        $inputs = $request->validate([
-            //user
-            'name'=>['required'],
-            'username'=>['required','unique:users'],
-            'password'=>['required'],
-            //student
-            'phone_number'=>['required'],
-            'address'=>['required'],
-            'email'=>['required','email']
+        $data = $request->validate([
+            'name' => 'required',
+            'username' => 'required|unique:users',
+            'password' => 'required|min:6',
+            'email' => 'required|email|unique:students',
+            'stream' => 'required|in:science,literature'
         ]);
-        $inputs['role'] = 'student';
-        $inputs['password'] = Hash::make($inputs['password']);
 
-        try {
-            // Start the transaction
-            $user = DB::transaction(function () use ($inputs) {
-                // create the User
-                $user = User::create($inputs);
-                //create the related profile Student
-                $user->student()->create($inputs);
+        $user = User::create([
+            'name' => $data['name'],
+            'username' => $data['username'],
+            'password' => Hash::make($data['password']),
+            'role' => 'student',
+            'status' => 'approve'
+        ]);
 
-                return $user;
-            });
+        Student::create([
+            'user_id' => $user->id,
+            'email' => $data['email'],
+            'stream' => $data['stream']
+        ]);
 
-            return response()->json([
-                'message' => 'User and profile created successfully',
-                'user' => $user->load('student')
-            ], 201);
+        return response()->json(['message' => 'Student registered']);
+    }
 
-        } catch (\Exception $e) {
+    public function login(Request $request)
+    {
+        $request->validate([
+            'username' => 'required',
+            'password' => 'required'
+        ]);
 
-            return response()->json([
-                'message' => 'Signup failed',
-                'error' => $e->getMessage()
-            ], 500);
+        $user = User::where('username', $request->username)
+            ->where('role', 'student')
+            ->first();
+
+        if (!$user || !Hash::check($request->password, $user->password)) {
+            return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
+        if ($user->status !== 'approve') {
+            return response()->json(['message' => 'Account not approved'], 403);
+        }
 
-
+        return response()->json([
+            'token' => $user->createToken('student')->plainTextToken
+        ]);
     }
 }

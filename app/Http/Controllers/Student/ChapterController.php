@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Chapter;
 use Illuminate\Http\Request;
 
 class ChapterController extends Controller
@@ -36,7 +37,12 @@ class ChapterController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $student = auth()->user()->student;
+        $chapter = Chapter::with('subject', 'questions')->findOrFail($id);
+        if ($chapter->subject->stream !== $student->stream) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+        return response()->json($chapter);
     }
 
     /**

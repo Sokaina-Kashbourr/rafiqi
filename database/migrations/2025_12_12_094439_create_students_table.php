@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('students', function (Blueprint $table) {
             $table->id();
             $table->string('email')->unique();
-            $table->string('city');
-            $table->string('school_name');
-            $table->string('phone_number')->unique();
+            $table->string('city')->default('Benghazi');
+            $table->string('school_name')->nullable();
+            $table->string('phone_number')->unique()->nullable();
             $table->enum('stream', ['science', 'literature']);
             $table->timestamps();
         });
