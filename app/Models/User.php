@@ -19,8 +19,10 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
-        'email',
+        'username',
         'password',
+        'role',
+        'status'
     ];
 
     /**
@@ -45,4 +47,20 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function student()
+    {
+        return $this->hasOne(Student::class);
+    }
+
+    public function center()
+    {
+        return $this->hasOne(Center::class);
+    }
+    
+    public function approve()
+    {
+        $this->status = 'approve';
+        $this->save();
+    }
+
 }

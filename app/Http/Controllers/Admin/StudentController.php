@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Student;
+use App\Models\User;
+use App\Http\Resources\Admin\StudentResource;
 
 class StudentController extends Controller
 {
@@ -13,8 +15,13 @@ class StudentController extends Controller
      */
     public function index()
     {
-        $students = Student::all();
-        return response()->json(['students' => $students], 200);
+        $centerQuery = User::query();
+
+        $centerQuery->where('role', 'center');
+
+        $centers = $centerQuery->with('center')->get();
+
+        return StudentResource::collection($centers);
     }
 
     /**
@@ -32,12 +39,9 @@ class StudentController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'first_name'  => 'required|string|max:255',
-            'last_name'   => 'required|string|max:255',
             'school_name' => 'required|string|max:255',
             'city'       => 'required|string|max:255',
-            'phone'      => 'required|string|max:13',
-            'password'   => 'required|string|min:8',
+            'phone_number'      => 'required|string|max:13',
             'stream'     => 'required|string|in:science,literature',
         ]);
 
@@ -78,11 +82,9 @@ class StudentController extends Controller
     public function update(Request $request, string $id)
     {
         $validated = $request->validate([
-            'first_name'  => 'sometimes|required|string|max:255',
-            'last_name'   => 'sometimes|required|string|max:255',
             'school_name' => 'sometimes|required|string|max:255',
             'city'       => 'sometimes|nullable|string|max:255',
-            'phone'      => 'sometimes|nullable|string|max:13',
+            'phone_number'      => 'sometimes|nullable|string|max:13',
             'password'   => 'sometimes|nullable|string|min:8',
             'stream'     => 'sometimes|required|string|in:science,literature',
         ]);

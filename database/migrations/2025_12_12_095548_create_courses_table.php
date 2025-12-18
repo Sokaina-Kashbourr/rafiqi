@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('teacher');
             $table->date('start_date');
             $table->date('end_date')->nullable();
+            $table->enum('status',['available','done']);
             $table->timestamps();
         });
     }

@@ -12,17 +12,15 @@ class ChapterController extends Controller
     // Show all chapters for a subject
     public function index(string $subjectId)
     {
-        $subject = Subject::findOrFail($subjectId);
+        $chapters = Subject::with('chapters')->findOrFail($subjectId);
 
-        return response()->json(['message' => "{$subject->name}'s chapters", 'data' => $subject->chapters]);
+        return response()->json(['data' => $chapters]);
     }
 
     // Show single chapter for a subject
     public function show(string $subjectId, string $chapterId)
     {
-        $chapter = Chapter::where('subject_id', $subjectId)
-                            ->where('id', $chapterId)
-                            ->firstOrFail();
+        $chapter = Chapter::where('id', $chapterId)->firstOrFail();
 
         return response()->json([
             'data' => $chapter]);
@@ -40,7 +38,7 @@ class ChapterController extends Controller
         ]);
 
         $chapter = Chapter::create([
-            'subject_id' => $subjectId,
+            'subject_id' => $subjectId?? $request->subject_id,
             'title'      => $request->title,
             'order'    => $request->order,
             'description'      => $request->description,
@@ -64,18 +62,12 @@ class ChapterController extends Controller
             'video_url'   => 'sometimes|nullable|url',
         ]);
 
-        $chapter = Chapter::where('subject_id', $subjectId)
-                          ->where('id', $chapterId)
-                          ->firstOrFail();
+        $chapter = Chapter::where('id', $chapterId)->firstOrFail();
 
         $chapter->update($data);
-
-        return response()->json($chapter);
+        return response()->json(['message'=>'chapter updated successfully' ,'data' => $chapter]);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $subjectId, string $chapterId)
     {
         $chapter = Chapter::where('subject_id', $subjectId)->where('id', $chapterId);

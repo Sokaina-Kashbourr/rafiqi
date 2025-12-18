@@ -14,6 +14,7 @@ class Course extends Model
         'teacher',
         'start_date',
         'end_date',
+        'status'
     ];
 
     // Define relationship with Subject model & Center model that course belongs to

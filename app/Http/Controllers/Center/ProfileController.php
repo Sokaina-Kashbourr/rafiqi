@@ -33,10 +33,9 @@ class ProfileController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'name'        => 'sometimes|string|max:255',
             'description' => 'sometimes|nullable|string',
             'location'    => 'sometimes|string|max:500',
-            'phone'       => 'sometimes|string|max:13',
+            'phone_number'       => 'sometimes|string|max:13',
             'image'       => 'sometimes|nullable|mimes:png,jpg|max:2048'
         ]);
 

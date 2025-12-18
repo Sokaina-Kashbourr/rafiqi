@@ -5,16 +5,18 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Question;
+use App\Models\Chapter;
 
 class QuestionController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(string $subjectId, string $chaptertId)
     {
-        $Question = Question::all();
-        return response()->json(['Question' => $Question], 200);
+        $question = Chapter::with('question')->findOrFail($chaptertId);
+
+        return response()->json(['Question' => $question], 200);
     }
 
     /**
@@ -31,7 +33,7 @@ class QuestionController extends Controller
     public function store(Request $request, string $subjectId, string $chapterId)
     {
         $validated = $request->validate([
-            'chapter_id'     => 'sometimes|integer|exists:chapters,id',
+            'chapter_id'     => ['sometimes','integer','exists:chapters,id'],
             'question_text'  => 'required|string',
             'question_type'  => 'required|in:mcq,tf',
             'level'         => 'required|in:medium,hard',
@@ -42,6 +44,13 @@ class QuestionController extends Controller
             'correct_option' => 'required|string',
         ]);
 
+        $chapter= Chapter::find($chapterId);
+        if (!$chapter) {
+            return response()->json([
+                'message' => 'this is not the path',
+            ], 422);
+        }
+        
         // Check if correct option exists in options array
         if (!in_array($validated['correct_option'], $validated['options'], true)) {
             return response()->json([
@@ -57,7 +66,7 @@ class QuestionController extends Controller
 
         // Save question
         $question = Question::create([
-            'chapter_id'     => $chapterId,
+            'chapter_id'     => $validated['chapter_id']?? $chapterId,
             'question_text'  => $validated['question_text'],
             'question_type'  => $validated['question_type'],
             'level'         => $validated['level'],

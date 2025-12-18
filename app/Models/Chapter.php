@@ -19,4 +19,8 @@ class Chapter extends Model
     {
         return $this->belongsTo(Subject::class, 'subject_id');
     }
+
+    public function question(){
+        return $this->hasMany(Question::class);
+    }
 }

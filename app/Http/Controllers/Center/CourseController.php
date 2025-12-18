@@ -48,6 +48,7 @@ class CourseController extends Controller
             'teacher'     => $validated['teacher'],
             'start_date'  => $validated['start_date'],
             'end_date'    => $validated['end_date'],
+            'status'      => 'available'
         ]);
 
         return response()->json([
@@ -80,13 +81,14 @@ class CourseController extends Controller
     public function update(Request $request, string $centerId, string $id)
     {
         $validated = $request->validate([
-            'subjectId'    => 'sometimes|required|integer|exists:subjects,id',
-            'center_id'     => 'sometimes|integer|exists:subjects,id',
-            'title'        => 'sometimes|required|string|max:255',
+            'subjectId'    => 'sometimes|integer|exists:subjects,id',
+            'center_id'    => 'sometimes|integer|exists:subjects,id',
+            'title'        => 'sometimes|string|max:255',
             'description'  => 'sometimes|nullable|string',
-            'teacher'      => 'sometimes|required|string|max:255',
-            'startDate'    => 'sometimes|required|date',
-            'endDate'      => 'sometimes|required|date|after_or_equal:startDate',
+            'teacher'      => 'sometimes|string|max:255',
+            'startDate'    => 'sometimes|date',
+            'endDate'      => 'sometimes|date|after_or_equal:startDate',
+            'status'       => 'sometimes|'
         ]);
 
         $course = Course::findOrFail($id);

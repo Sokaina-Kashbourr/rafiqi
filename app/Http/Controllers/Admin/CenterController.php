@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Center;
 use Illuminate\Support\Facades\Storage;
+use App\Models\User;
+use App\Http\Resources\Admin\CenterResource;
 
 
 class CenterController extends Controller
@@ -15,8 +17,15 @@ class CenterController extends Controller
      */
     public function index()
     {
-        $centers = Center::all();
-        return response()->json(['centers' => $centers], 200);
+        $centerQuery = User::query();
+
+        $centerQuery->where('role', 'center');
+
+        
+        $centers = $centerQuery->with('center')->get();
+
+        return CenterResource::collection($centers);
+
     }
 
     /**
@@ -26,103 +35,52 @@ class CenterController extends Controller
     {
         //
     }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'name'        => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'location'    => 'required|string|max:500',
-            'phone'       => 'required|string|max:13',
-            'image'       => 'nullable|mimes:png,jpg|max:2048'
-        ]);
-
-        $center = $request->except('image');
-
-        if($request->hasFile('image'))
-        {
-            $image = $request->file('image');
-            $path = $image->store('centers','public');
-            $center['img_url']=Storage::url($path);
-        }
-        $center = Center::create($center);
-
-        return response()->json([
-            'message' => 'Center created successfully',
-            'center' => $center,
-        ], 201);
-    }
-
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
-        $center = Center::findOrFail($id);
-        return response()->json(['center' => $center], 200);
+        $center = User::where('role', 'center')
+            ->with('center')
+            ->findOrFail($id);
+
+        return new CenterResource($center);
+
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+
+    public function approve($user_id)
     {
-        //
-    }
+        
+        
+        $user = User::findOrFail($user_id); 
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        $request->validate([
-            'name'        => 'sometimes|string|max:255',
-            'description' => 'sometimes|nullable|string',
-            'location'    => 'sometimes|string|max:500',
-            'phone'       => 'sometimes|string|max:13',
-            'image'       => 'sometimes|nullable|mimes:png,jpg|max:2048'
-        ]);
-
-        $center = Center::findOrFail($id);
-        $centerData = $request->except('image');
-
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $newPath = $image->store('centers', 'public');
             
-            $centerData['img_url'] = Storage::url($newPath);
-
-            // need the path relative to the 'public' disk root, which means removing the '/storage' prefix added by Storage::url()
-            if ($center->img_url) {
-                $oldFilePath = str_replace('/storage/', '', $center->img_url);
-
-                if (Storage::disk('public')->exists($oldFilePath)) {
-                    Storage::disk('public')->delete($oldFilePath);
-                }
-            }
+        if ($user->status === 'approve') {
+            return response()->json([
+                'message' => 'This user is already an approved center.'
+            ], 409); 
         }
 
-        $center->update($centerData);
-
+        $user->approve(); 
+        
         return response()->json([
-            'message' => 'Center updated successfully',
-            'center'  => $centerData,
+            'message' => 'center approved successfully',
+            'user_id' => $user->id
         ], 200);
-    }
+    }   
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function block($user_id)
     {
-        $center = Center::findOrFail($id);
-        $center->delete();
+        $user = User::where('role', 'center')
+            ->where('status', '!=', 'blocked')
+            ->where('id', $user_id)
+            ->firstOrFail();
+
+        $user->update([
+            'status' => 'blocked'
+        ]);
 
         return response()->json([
-            'message' => 'Center deleted successfully',
-        ], 200);
+            'message' => 'center has been blocked successfully',
+            'status'  => $user->status
+        ]);
     }
 }

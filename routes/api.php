@@ -17,16 +17,17 @@ use App\Http\Controllers\Student\CourseController as StudentCourseController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
+
 })->middleware('auth:sanctum');
 
-// Route::apiResource('students', AdminStudentController::class);
-// Route::apiResource('centers', AdminCenterController::class);
-// Route::apiResource('subjects', AdminSubjectController::class);
-// Route::apiResource('/subjects/{subjectId}/chapters', AdminChapterController::class);
-// Route::apiResource('/subjects/{subjectId}/chapters/{chapterId}/questions', AdminQuestionController::class);
+Route::apiResource('students', AdminStudentController::class);
+Route::apiResource('centers', AdminCenterController::class);
+Route::apiResource('subjects', AdminSubjectController::class);
+Route::apiResource('/subjects/{subjectId}/chapters', AdminChapterController::class);
+Route::apiResource('/subjects/{subjectId}/chapters/{chapterId}/questions', AdminQuestionController::class);
 
 
 
-Route::apiResource('centers', StudentCenterController::class);
-Route::apiResource('chapters', StudentChapterController::class);
-Route::apiResource('courses', StudentCourseController::class);
+// Route::apiResource('centers', StudentCenterController::class);
+// Route::apiResource('chapters', StudentChapterController::class);
+// Route::apiResource('courses', StudentCourseController::class);
