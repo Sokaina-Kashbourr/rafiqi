@@ -1,0 +1,2 @@
+// CourseCard component - placeholder
+

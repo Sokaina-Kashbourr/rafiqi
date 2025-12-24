@@ -1,0 +1,2 @@
+// Center CourseDetail page - placeholder
+

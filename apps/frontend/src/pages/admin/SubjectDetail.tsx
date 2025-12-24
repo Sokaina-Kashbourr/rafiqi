@@ -1,0 +1,2 @@
+// Admin SubjectDetail page - placeholder
+

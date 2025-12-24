@@ -1,0 +1,2 @@
+// Admin QuestionDetail page - placeholder
+

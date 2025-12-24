@@ -1,0 +1,2 @@
+// ChapterView component - placeholder
+

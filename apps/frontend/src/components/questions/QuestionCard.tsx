@@ -1,0 +1,2 @@
+// QuestionCard component - placeholder
+

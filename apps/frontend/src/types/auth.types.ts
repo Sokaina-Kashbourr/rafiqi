@@ -1,0 +1,52 @@
+/**
+ * Authentication Types
+ */
+
+export type UserRole = 'student' | 'admin' | 'center'
+
+export interface User {
+  id: number
+  name: string
+  username: string
+  email?: string
+  role: UserRole
+}
+
+export interface Student extends User {
+  stream: Stream
+  city?: string
+  school_name?: string
+  phone_number?: string
+}
+
+export interface Stream {
+  id: number
+  name: 'science' | 'literature'
+  description?: string
+}
+
+export interface LoginCredentials {
+  username: string
+  password: string
+}
+
+export interface RegisterData {
+  name: string
+  username: string
+  email: string
+  password: string
+  stream?: 'science' | 'literature'
+}
+
+export interface AuthResponse {
+  token: string
+  user?: User
+}
+
+export interface AuthState {
+  user: User | null
+  token: string | null
+  isAuthenticated: boolean
+  isLoading: boolean
+}
+

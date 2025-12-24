@@ -1,0 +1,2 @@
+// QuizView component - placeholder
+

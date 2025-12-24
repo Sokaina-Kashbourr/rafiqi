@@ -1,0 +1,2 @@
+// Student CourseDetail page - placeholder
+

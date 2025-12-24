@@ -1,0 +1,2 @@
+// QuizResults component - placeholder
+

@@ -1,0 +1,2 @@
+// Result service - placeholder
+

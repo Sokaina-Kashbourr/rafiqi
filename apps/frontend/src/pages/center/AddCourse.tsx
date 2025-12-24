@@ -1,0 +1,2 @@
+// Center AddCourse page - placeholder
+

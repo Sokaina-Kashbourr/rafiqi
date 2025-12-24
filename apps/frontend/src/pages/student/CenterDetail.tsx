@@ -1,0 +1,2 @@
+// Student CenterDetail page - placeholder
+

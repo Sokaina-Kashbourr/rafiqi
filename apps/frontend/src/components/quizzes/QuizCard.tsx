@@ -1,0 +1,2 @@
+// QuizCard component - placeholder
+

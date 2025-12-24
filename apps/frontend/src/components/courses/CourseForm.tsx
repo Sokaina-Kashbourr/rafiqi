@@ -1,0 +1,2 @@
+// CourseForm component - placeholder
+

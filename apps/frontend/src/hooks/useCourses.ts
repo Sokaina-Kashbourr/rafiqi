@@ -1,0 +1,2 @@
+// useCourses hook - placeholder
+

@@ -1,0 +1,2 @@
+// Student ResultDetail page - placeholder
+

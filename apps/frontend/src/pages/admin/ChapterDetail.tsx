@@ -1,0 +1,2 @@
+// Admin ChapterDetail page - placeholder
+

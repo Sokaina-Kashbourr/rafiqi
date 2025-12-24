@@ -1,0 +1,2 @@
+// Admin Centers page - placeholder
+

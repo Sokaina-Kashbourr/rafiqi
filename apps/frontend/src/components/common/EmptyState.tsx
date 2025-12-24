@@ -1,0 +1,2 @@
+// EmptyState component - placeholder
+

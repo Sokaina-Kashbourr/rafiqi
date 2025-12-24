@@ -1,0 +1,2 @@
+// Center EditCourse page - placeholder
+
