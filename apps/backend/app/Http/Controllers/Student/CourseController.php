@@ -11,10 +11,30 @@ class CourseController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $courses = Course::all();
-        return response()->json(['data' => $courses], 200);
+        $query = Course::with(['subject', 'center']);
+        
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $searchTerm = $request->search;
+            $query->where(function($q) use ($searchTerm) {
+                $q->where('title', 'like', "%{$searchTerm}%")
+                  ->orWhere('description', 'like', "%{$searchTerm}%")
+                  ->orWhere('teacher', 'like', "%{$searchTerm}%")
+                  ->orWhereHas('subject', function($subjectQuery) use ($searchTerm) {
+                      $subjectQuery->where('name', 'like', "%{$searchTerm}%");
+                  })
+                  ->orWhereHas('center', function($centerQuery) use ($searchTerm) {
+                      $centerQuery->whereHas('user', function($userQuery) use ($searchTerm) {
+                          $userQuery->where('name', 'like', "%{$searchTerm}%");
+                      });
+                  });
+            });
+        }
+        
+        $courses = $query->get();
+        return response()->json($courses, 200);
     }
 
     /**
@@ -30,8 +50,8 @@ class CourseController extends Controller
      */
     public function show(string $id)
     {
-        $course = Course::findOrFail($id);
-        return response()->json(['centers' => $course], 200);
+        $course = Course::with(['subject', 'center'])->findOrFail($id);
+        return response()->json($course, 200);
     }
     
 }

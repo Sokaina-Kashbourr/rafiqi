@@ -1,9 +1,9 @@
 export const Logo = () => {
   return (
-    <div className="grid size-10 shrink-0 place-content-center rounded-lg bg-gradient-to-br from-rafiq-blue-500 to-rafiq-blue-600 shadow-sm">
+    <div className="grid size-10 shrink-0 place-content-center rounded-lg bg-gradient-to-br from-rafiq-yellow-500 to-rafiq-yellow-600 shadow-sm">
       <svg
         width="20"
-        height="auto"
+        height="16"
         viewBox="0 0 50 39"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"

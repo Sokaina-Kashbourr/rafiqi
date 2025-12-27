@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Models\Result;
 use Illuminate\Http\Request;
 
 class ResultController extends Controller
@@ -12,23 +13,27 @@ class ResultController extends Controller
      */
     public function index()
     {
-        //
-    }
+        $studentId = auth()->user()->student->id;
+        $results = Result::where('student_id', $studentId)
+            ->with('resultDetails.question')
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($result) {
+                // Calculate totals from resultDetails
+                $resultDetailsCount = $result->resultDetails->count();
+                $correctCount = $result->resultDetails->where('is_correct', true)->count();
+                
+                // Convert to array and add computed fields
+                $resultArray = $result->toArray();
+                $resultArray['total_questions'] = $resultDetailsCount;
+                $resultArray['correct_answers'] = $correctCount;
+                $resultArray['resultDetails'] = $result->resultDetails->toArray();
+                $resultArray['details'] = $result->resultDetails->toArray(); // Alias for frontend compatibility
+                
+                return $resultArray;
+            });
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
+        return response()->json($results->values());
     }
 
     /**
@@ -36,30 +41,23 @@ class ResultController extends Controller
      */
     public function show(string $id)
     {
-        //
-    }
+        $studentId = auth()->user()->student->id;
+        $result = Result::where('id', $id)
+            ->where('student_id', $studentId)
+            ->with('resultDetails.question')
+            ->firstOrFail();
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
+        // Calculate totals from resultDetails
+        $resultDetailsCount = $result->resultDetails->count();
+        $correctCount = $result->resultDetails->where('is_correct', true)->count();
+        
+        // Convert to array and add computed fields
+        $resultArray = $result->toArray();
+        $resultArray['total_questions'] = $resultDetailsCount;
+        $resultArray['correct_answers'] = $correctCount;
+        $resultArray['resultDetails'] = $result->resultDetails->toArray();
+        $resultArray['details'] = $result->resultDetails->toArray(); // Alias for frontend compatibility
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return response()->json($resultArray);
     }
 }

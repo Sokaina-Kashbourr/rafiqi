@@ -60,8 +60,21 @@ class AuthController extends Controller
             return response()->json(['message' => 'Account not approved'], 403);
         }
 
+        $token = $user->createToken('student')->plainTextToken;
+        
+        // Load student relationship
+        $user->load('student');
+        
         return response()->json([
-            'token' => $user->createToken('student')->plainTextToken
+            'token' => $token,
+            'user' => $user
         ]);
+    }
+
+    public function me(Request $request)
+    {
+        $user = $request->user();
+        $user->load('student');
+        return response()->json($user);
     }
 }

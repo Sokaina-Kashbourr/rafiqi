@@ -1,6 +1,7 @@
 'use client'
 
 import { useInView } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useRef } from 'react'
 import {
   BookOpen,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react'
 import SubjectCard from './SubjectCard'
 import type { Subject } from '@/types'
+import noDataIllustration from '@/assets/images/undraw_no-data_ig65.svg'
 
 // Define color combinations using Rafiq brand colors
 // Format: { bg: light shade, border: brighter shade, icon: medium shade }
@@ -130,8 +132,33 @@ export default function SubjectList({ subjects, onSubjectClick }: SubjectListPro
       </div>
 
       {subjects.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-gray-500 dark:text-gray-400">No subjects available</p>
+        <div className="text-center py-16">
+          <motion.img
+            src={noDataIllustration}
+            alt="No subjects found"
+            className="w-64 h-64 mx-auto mb-6"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ 
+              opacity: 1, 
+              scale: 1,
+              y: [0, -10, 0], // Floating animation
+            }}
+            transition={{ 
+              opacity: { duration: 0.6 },
+              scale: { duration: 0.6 },
+              y: {
+                duration: 3,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }
+            }}
+          />
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+            No Subjects Available
+          </h3>
+          <p className="text-gray-500 dark:text-gray-400 text-lg">
+            Subjects will appear here once they are added to the platform.
+          </p>
         </div>
       )}
     </div>

@@ -1,9 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { motion } from 'framer-motion'
 import { ChapterCard } from './ChapterCard'
 import { cn } from '@/utils/helpers'
 import type { Subject } from '@/types'
+import noDataIllustration from '@/assets/images/undraw_no-data_ig65.svg'
 
 interface Chapter {
   id: number
@@ -153,10 +155,34 @@ export default function ChapterList({
       )}
 
       {filteredChapters.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-gray-500 dark:text-gray-400">
-            No chapters available
-            {activeFilter && ' for the selected subject'}
+        <div className="text-center py-16">
+          <motion.img
+            src={noDataIllustration}
+            alt="No chapters found"
+            className="w-64 h-64 mx-auto mb-6"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ 
+              opacity: 1, 
+              scale: 1,
+              y: [0, -10, 0], // Floating animation
+            }}
+            transition={{ 
+              opacity: { duration: 0.6 },
+              scale: { duration: 0.6 },
+              y: {
+                duration: 3,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }
+            }}
+          />
+          <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+            No Chapters Available
+          </h3>
+          <p className="text-gray-500 dark:text-gray-400 text-lg">
+            {activeFilter 
+              ? 'There are no chapters available for the selected subject yet.' 
+              : 'No chapters have been added yet. Check back soon!'}
           </p>
         </div>
       )}

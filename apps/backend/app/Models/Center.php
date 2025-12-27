@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 class Center extends Model
 {
     protected $fillable = [
-        'description','location','phone_number','img_url'
+        'user_id',
+        'description',
+        'location',
+        'phone_number',
+        'img_url'
     ];
 
     public function user()
@@ -19,7 +23,7 @@ class Center extends Model
     // Define relationship with Course model
     public function courses()
     {
-        return $this->belongsToMany(Course::class);
+        return $this->hasMany(Course::class);
     }
 
     // Define many-to-many relationship with Subject model through Course

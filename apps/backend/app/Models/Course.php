@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Course extends Model
 {
     protected $fillable = [
-        'subjectId',
+        'subject_id',
         'center_id',
         'title',
         'description',
@@ -20,7 +20,7 @@ class Course extends Model
     // Define relationship with Subject model & Center model that course belongs to
     public function subject()
     {
-        return $this->belongsTo(Subject::class, 'subjec_id');
+        return $this->belongsTo(Subject::class, 'subject_id');
     }
 
     public function center()

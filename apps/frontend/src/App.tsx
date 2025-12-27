@@ -9,11 +9,17 @@ import StudentDashboard from './pages/student/Dashboard'
 import StudentSubjects from './pages/student/Subjects'
 import StudentSubjectDetail from './pages/student/SubjectDetail'
 import StudentChapterDetail from './pages/student/ChapterDetail'
+import StudentChapterQuestions from './pages/student/ChapterQuestions'
 import StudentChapters from './pages/student/Chapters'
-const StudentQuizzes = () => <DashboardLayout userRole="student">Quizzes Page</DashboardLayout>
+import StudentQuizCreate from './pages/student/QuizCreate'
+import StudentQuizView from './pages/student/QuizView'
+import StudentQuizzes from './pages/student/Quizzes'
 const StudentResults = () => <DashboardLayout userRole="student">Results Page</DashboardLayout>
-const StudentCenters = () => <DashboardLayout userRole="student">Centers Page</DashboardLayout>
-const StudentCourses = () => <DashboardLayout userRole="student">Courses Page</DashboardLayout>
+import StudentResultDetail from './pages/student/ResultDetail'
+import StudentCenters from './pages/student/Centers'
+import StudentCenterDetail from './pages/student/CenterDetail'
+import StudentCourses from './pages/student/Courses'
+import StudentCourseDetail from './pages/student/CourseDetail'
 
 // Admin Pages
 import AdminDashboard from './pages/admin/Dashboard'
@@ -35,7 +41,7 @@ function App() {
   const defaultRole = 'student'
 
   return (
-    <BrowserRouter>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         {/* Default route */}
         <Route path="/" element={<Navigate to="/login" replace />} />
@@ -47,12 +53,18 @@ function App() {
         <Route path="/student/dashboard" element={<StudentDashboard />} />
         <Route path="/student/subjects" element={<StudentSubjects />} />
         <Route path="/student/subjects/:id" element={<StudentSubjectDetail />} />
+        <Route path="/student/chapters/:id/questions" element={<StudentChapterQuestions />} />
         <Route path="/student/chapters/:id" element={<StudentChapterDetail />} />
         <Route path="/student/chapters" element={<StudentChapters />} />
+        <Route path="/student/quizzes/create" element={<StudentQuizCreate />} />
+        <Route path="/student/quizzes/:id" element={<StudentQuizView />} />
         <Route path="/student/quizzes" element={<StudentQuizzes />} />
+        <Route path="/student/results/:id" element={<StudentResultDetail />} />
         <Route path="/student/results" element={<StudentResults />} />
         <Route path="/student/centers" element={<StudentCenters />} />
+        <Route path="/student/centers/:id" element={<StudentCenterDetail />} />
         <Route path="/student/courses" element={<StudentCourses />} />
+        <Route path="/student/courses/:id" element={<StudentCourseDetail />} />
 
         {/* Admin Routes */}
         <Route path="/admin/dashboard" element={<AdminDashboard />} />

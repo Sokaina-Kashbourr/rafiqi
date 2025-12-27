@@ -1,6 +1,7 @@
 import { ReactNode, useState, useEffect } from 'react'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
+import StudentProfileModal from '@/components/student/StudentProfileModal'
 import type { UserRole } from '@/types'
 
 interface DashboardLayoutProps {
@@ -18,6 +19,7 @@ export const DashboardLayout = ({
 }: DashboardLayoutProps) => {
   const [isDark, setIsDark] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
 
   useEffect(() => {
     if (isDark) {
@@ -38,6 +40,18 @@ export const DashboardLayout = ({
           />
         )}
         
+        {/* Student Profile Modal */}
+        {userRole === 'student' && (
+          <StudentProfileModal
+            isOpen={isProfileModalOpen}
+            onClose={() => setIsProfileModalOpen(false)}
+            onUpdate={() => {
+              // Refresh user data if needed
+              window.location.reload()
+            }}
+          />
+        )}
+        
         <Sidebar
           userRole={userRole}
           userName={userName}
@@ -52,6 +66,7 @@ export const DashboardLayout = ({
             setIsDark={setIsDark}
             isMobileMenuOpen={isMobileMenuOpen}
             setIsMobileMenuOpen={setIsMobileMenuOpen}
+            onProfileClick={userRole === 'student' ? () => setIsProfileModalOpen(true) : undefined}
           />
           <div className="flex-1 bg-gray-50 dark:bg-gray-950 p-6 overflow-auto">
             {children}

@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('centers', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->text(column: 'description')->nullable();
             $table->string('location');
             $table->string('phone_number');

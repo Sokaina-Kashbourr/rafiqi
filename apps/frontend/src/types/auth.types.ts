@@ -13,10 +13,20 @@ export interface User {
 }
 
 export interface Student extends User {
-  stream: Stream
+  stream?: Stream
+  stream_id?: number
   city?: string
   school_name?: string
   phone_number?: string
+  student?: {
+    id: number
+    email: string
+    city?: string
+    school_name?: string
+    phone_number?: string
+    stream_id?: number
+    stream?: Stream
+  }
 }
 
 export interface Stream {

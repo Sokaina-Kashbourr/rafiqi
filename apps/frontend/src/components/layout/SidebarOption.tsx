@@ -34,7 +34,7 @@ export const SidebarOption = ({
       onClick={handleClick}
       className={`relative flex h-11 w-full items-center rounded-md transition-all duration-200 ${
         isSelected
-          ? 'bg-rafiq-blue-50 dark:bg-rafiq-blue-900/50 text-rafiq-blue-700 dark:text-rafiq-blue-300 shadow-sm border-l-2 border-rafiq-blue-500'
+          ? 'bg-yellow-50 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-300 shadow-sm border-l-2 border-yellow-500'
           : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-200'
       }`}
     >
@@ -51,7 +51,7 @@ export const SidebarOption = ({
         </span>
       )}
       {notifications && open && (
-        <span className="absolute right-3 flex h-5 w-5 items-center justify-center rounded-full bg-rafiq-blue-500 dark:bg-rafiq-blue-600 text-xs text-white font-medium">
+        <span className="absolute right-3 flex h-5 w-5 items-center justify-center rounded-full bg-yellow-500 dark:bg-yellow-600 text-xs text-white font-medium">
           {notifications}
         </span>
       )}

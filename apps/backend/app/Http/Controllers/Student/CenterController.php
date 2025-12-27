@@ -11,10 +11,25 @@ class CenterController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $centers = Center::all();
-        return response()->json(['centers' => $centers], 200);
+        $query = Center::with('user');
+        
+        // Search functionality
+        if ($request->has('search') && $request->search) {
+            $searchTerm = $request->search;
+            $query->where(function($q) use ($searchTerm) {
+                $q->where('location', 'like', "%{$searchTerm}%")
+                  ->orWhere('description', 'like', "%{$searchTerm}%")
+                  ->orWhere('phone_number', 'like', "%{$searchTerm}%")
+                  ->orWhereHas('user', function($userQuery) use ($searchTerm) {
+                      $userQuery->where('name', 'like', "%{$searchTerm}%");
+                  });
+            });
+        }
+        
+        $centers = $query->get();
+        return response()->json($centers, 200);
     }
 
     /**
@@ -31,9 +46,8 @@ class CenterController extends Controller
      */
     public function show(string $id)
     {
-        
-        $center = Center::with('courses')->findOrFail($id);
-        return response()->json(['center' => $center], 200);
+        $center = Center::with(['user', 'courses.subject'])->findOrFail($id);
+        return response()->json($center, 200);
     }
 
 }

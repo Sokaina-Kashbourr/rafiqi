@@ -13,7 +13,13 @@ class SubjectController extends Controller
      */
     public function index()
     {
-        $student = auth()->user()->student;
+        $user = auth()->user();
+        
+        if (!$user->student) {
+            return response()->json(['message' => 'Student profile not found'], 404);
+        }
+        
+        $student = $user->student;
         $subjects = Subject::with('stream')->where('stream_id', $student->stream_id)->get();
         return response()->json($subjects);
     }
@@ -39,8 +45,14 @@ class SubjectController extends Controller
      */
     public function show(string $id)
     {
-        $student = auth()->user()->student;
-        $subject = Subject::with(['chapters', 'stream'])->findOrFail($id);
+        $user = auth()->user();
+        
+        if (!$user->student) {
+            return response()->json(['message' => 'Student profile not found'], 404);
+        }
+        
+        $student = $user->student;
+        $subject = Subject::with(['chapters', 'stream', 'courses.center'])->findOrFail($id);
         if ($subject->stream_id !== $student->stream_id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }

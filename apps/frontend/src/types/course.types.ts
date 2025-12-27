@@ -11,6 +11,7 @@ export interface Center {
   phone_number?: string
   location?: string
   description?: string
+  img_url?: string | null
   courses?: Course[]
 }
 
@@ -20,8 +21,10 @@ export interface Course {
   subject_id: number
   title: string
   description?: string
+  teacher?: string
   start_date?: string
   end_date?: string
+  status?: string
   center?: Center
   subject?: Subject
 }

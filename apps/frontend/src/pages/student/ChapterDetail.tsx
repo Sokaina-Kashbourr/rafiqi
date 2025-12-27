@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { ChevronRight, HelpCircle, Video, ExternalLink } from 'lucide-react'
 import { chapterService } from '@/services/chapterService'
 import type { Chapter, Subject, Question } from '@/types'
+import noDataIllustration from '@/assets/images/undraw_no-data_ig65.svg'
 
 export default function StudentChapterDetail() {
   const { id } = useParams<{ id: string }>()
@@ -98,6 +100,9 @@ export default function StudentChapterDetail() {
           )}
         </div>
 
+        {/* Horizontal Separator */}
+        <hr className="border-gray-200 dark:border-gray-800 my-8" />
+
         {/* Questions Section */}
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-4">
@@ -130,7 +135,34 @@ export default function StudentChapterDetail() {
               </div>
             </div>
           ) : (
-            <p className="text-gray-500 dark:text-gray-400">No questions available for this chapter</p>
+            <div className="text-center py-16">
+              <motion.img
+                src={noDataIllustration}
+                alt="No questions found"
+                className="w-64 h-64 mx-auto mb-6"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ 
+                  opacity: 1, 
+                  scale: 1,
+                  y: [0, -10, 0], // Floating animation
+                }}
+                transition={{ 
+                  opacity: { duration: 0.6 },
+                  scale: { duration: 0.6 },
+                  y: {
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }
+                }}
+              />
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+                No Questions Available
+              </h3>
+              <p className="text-gray-500 dark:text-gray-400 text-lg">
+                This chapter doesn't have any questions yet. Check back later!
+              </p>
+            </div>
           )}
         </div>
 

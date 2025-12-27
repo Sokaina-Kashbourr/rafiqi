@@ -9,7 +9,6 @@ import {
   ChevronDown,
   ChevronsRight,
   GraduationCap,
-  Award,
   Building2,
   UserCircle,
 } from 'lucide-react'
@@ -46,7 +45,6 @@ interface SidebarProps {
         { icon: BookOpen, title: 'Subjects', path: '/student/subjects' },
         { icon: FileText, title: 'Chapters', path: '/student/chapters' },
         { icon: HelpCircle, title: 'Quizzes', path: '/student/quizzes' },
-        { icon: Award, title: 'Results', path: '/student/results' },
         { icon: Building2, title: 'Centers', path: '/student/centers' },
         { icon: GraduationCap, title: 'Courses', path: '/student/courses' },
       ]

@@ -4,62 +4,67 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\Student;
+use App\Models\User;
+use App\Models\Stream;
+use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Get the authenticated student's profile
      */
-    public function index()
+    public function show(Request $request)
     {
-        //
+        $user = $request->user();
+        $user->load(['student.stream']);
+        return response()->json($user);
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Update the authenticated student's profile
      */
-    public function create()
+    public function update(Request $request)
     {
-        //
-    }
+        $user = $request->user();
+        $student = $user->student;
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        if (!$student) {
+            return response()->json(['message' => 'Student profile not found'], 404);
+        }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+        $validated = $request->validate([
+            'name' => 'sometimes|string|max:255',
+            'email' => 'sometimes|email|unique:students,email,' . $student->id,
+            'phone_number' => 'sometimes|nullable|string|max:20',
+            'city' => 'sometimes|nullable|string|max:255',
+            'school_name' => 'sometimes|nullable|string|max:255',
+            'stream_id' => 'sometimes|exists:streams,id',
+            'password' => 'sometimes|nullable|min:6',
+        ]);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
+        // Update user name if provided
+        if (isset($validated['name'])) {
+            $user->name = $validated['name'];
+            $user->save();
+        }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
+        // Update password if provided
+        if (isset($validated['password'])) {
+            $user->password = Hash::make($validated['password']);
+            $user->save();
+        }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        // Update student profile
+        $student->fill($validated);
+        $student->save();
+
+        // Reload relationships
+        $user->load(['student.stream']);
+
+        return response()->json([
+            'message' => 'Profile updated successfully',
+            'user' => $user
+        ]);
     }
 }

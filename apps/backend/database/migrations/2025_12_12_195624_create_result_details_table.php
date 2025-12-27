@@ -17,7 +17,7 @@ return new class extends Migration
             $table->integer('question_id');
             $table->string('student_answer');
             $table->boolean('is_correct')->default(false);
-            $table->string('feedback');
+            $table->string('feedback')->nullable();
             $table->json('question_snapshot');
             $table->timestamps();
         });
