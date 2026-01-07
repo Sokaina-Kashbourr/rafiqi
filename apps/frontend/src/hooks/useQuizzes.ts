@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { quizService } from '@/services/quizService'
 import type { CreateQuizRequest, GenerateQuizResponse, SubmitQuizRequest } from '@/types/quiz.types'
-import { useToast } from './useToast'
+import { useToast } from '@/context/ToastContext'
 
 export const useQuizzes = () => {
   const [loading, setLoading] = useState(false)
@@ -13,7 +13,14 @@ export const useQuizzes = () => {
       setLoading(true)
       setError(null)
       const response = await quizService.createQuiz(data)
-      showToast('Quiz created successfully!', 'success')
+      
+      // Show warning toast if fewer questions available than requested
+      if (response.warning) {
+        showToast(response.warning, 'info')
+      } else {
+        showToast('Quiz created successfully!', 'success')
+      }
+      
       return response
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Failed to create quiz. Please try again.'

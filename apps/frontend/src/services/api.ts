@@ -29,7 +29,14 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiResponse<unknown>>) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status
+    const url = error.config?.url || ''
+
+    // Avoid redirecting on auth endpoints (login/register) to keep the form state/errors visible
+    const isAuthEndpoint =
+      url.includes('/login') || url.includes('/register')
+
+    if (status === 401 && !isAuthEndpoint) {
       // Handle unauthorized - redirect to login
       localStorage.removeItem('token')
       window.location.href = '/login'

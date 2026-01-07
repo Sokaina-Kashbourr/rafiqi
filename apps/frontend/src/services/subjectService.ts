@@ -6,6 +6,9 @@ export interface SubjectWithChapters extends Subject {
   chapters_count?: number
 }
 
+let subjectsCache: SubjectWithChapters[] | null = null
+let subjectsPromise: Promise<SubjectWithChapters[]> | null = null
+
 interface ChapterResponse {
   id: number
   title: string
@@ -19,11 +22,34 @@ interface ChapterResponse {
 
 export const subjectService = {
   /**
+   * Clear the subjects cache (useful when user logs out or switches accounts)
+   */
+  clearCache(): void {
+    subjectsCache = null
+    subjectsPromise = null
+  },
+
+  /**
    * Get all subjects for the authenticated student's stream
    */
-  async getAllSubjects(): Promise<Subject[]> {
-    const response = await api.get<Subject[]>('/student/subjects')
-    return response.data
+  async getAllSubjects(forceRefresh = false): Promise<SubjectWithChapters[]> {
+    if (forceRefresh) {
+      this.clearCache()
+    }
+
+    if (subjectsCache) return subjectsCache
+    if (subjectsPromise) return subjectsPromise
+
+    subjectsPromise = api.get<SubjectWithChapters[]>('/student/subjects').then((response) => {
+      subjectsCache = response.data
+      subjectsPromise = null
+      return subjectsCache
+    }).catch((error) => {
+      subjectsPromise = null
+      throw error
+    })
+
+    return subjectsPromise
   },
 
   /**
@@ -53,26 +79,9 @@ export const subjectService = {
    */
   async getSubjectsWithCounts(): Promise<SubjectWithChapters[]> {
     const subjects = await this.getAllSubjects()
-    
-    // For each subject, get chapter count
-    const subjectsWithCounts = await Promise.all(
-      subjects.map(async (subject) => {
-        try {
-          const subjectWithChapters = await this.getSubjectById(subject.id)
-          return {
+    return subjects.map((subject) => ({
             ...subject,
-            chapters_count: subjectWithChapters.chapters_count || 0,
-          }
-        } catch (error) {
-          console.error(`Error fetching chapters for subject ${subject.id}:`, error)
-          return {
-            ...subject,
-            chapters_count: 0,
-          }
-        }
-      })
-    )
-    
-    return subjectsWithCounts
+      chapters_count: subject.chapters_count ?? 0,
+    }))
   },
 }

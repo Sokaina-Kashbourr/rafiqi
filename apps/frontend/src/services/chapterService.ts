@@ -1,37 +1,49 @@
 import api from './api'
-import type { Chapter, Subject } from '@/types'
+import type { Chapter, Subject, Question } from '@/types'
 
 export interface ChapterResponse {
   id: number
   title: string
-  name?: string // We'll map title to name
+  name?: string
   description?: string
   subject_id: number
   subject?: Subject
   order: number
   videoUrl?: string
   video_url?: string
-  questions?: any[]
+  questions?: Question[]
 }
 
 export interface ChapterWithSubject extends Chapter {
+  description?: string
   subject?: Subject
-  questions?: any[]
+  questions?: Question[]
 }
 
+let chaptersCache: ChapterWithSubject[] | null = null
+let chaptersPromise: Promise<ChapterWithSubject[]> | null = null
+
 export const chapterService = {
+  /**
+   * Clear the chapters cache (useful when user logs out or switches accounts)
+   */
+  clearCache(): void {
+    chaptersCache = null
+    chaptersPromise = null
+  },
+
   /**
    * Get a single chapter by ID with subject and questions
    */
   async getChapterById(id: number): Promise<ChapterWithSubject> {
-    const response = await api.get<any>(`/student/chapters/${id}`)
+    const response = await api.get<ChapterResponse>(`/student/chapters/${id}`)
     
     // Transform: map title to name for frontend compatibility
     const chapter: ChapterWithSubject = {
       id: response.data.id,
       name: response.data.title || response.data.name || '',
-      description: response.data.description || '',
-      subject_id: response.data.subject_id || response.data.subject?.id,
+      description: response.data.description,
+      subject_id: response.data.subject_id || response.data.subject?.id || 0,
       subject: response.data.subject,
       questions: response.data.questions || [],
     }
@@ -41,34 +53,29 @@ export const chapterService = {
 
   /**
    * Get all chapters for all subjects (helper method)
-   * This gets all subjects with their chapters and flattens them
    */
   async getAllChapters(): Promise<ChapterWithSubject[]> {
-    // Import subjectService to avoid circular dependency
-    const { subjectService } = await import('./subjectService')
-    
-    const subjects = await subjectService.getAllSubjects()
-    const allChapters: ChapterWithSubject[] = []
-    
-    // Get chapters for each subject
-    for (const subject of subjects) {
-      try {
-        const subjectWithChapters = await subjectService.getSubjectById(subject.id)
-        if (subjectWithChapters.chapters && Array.isArray(subjectWithChapters.chapters)) {
-          const chapters = subjectWithChapters.chapters.map((ch: any) => ({
+    if (chaptersCache) return chaptersCache
+    if (chaptersPromise) return chaptersPromise
+
+    chaptersPromise = api.get<ChapterResponse[]>('/student/chapters')
+      .then((response) => {
+        chaptersCache = response.data.map((ch) => ({
             id: ch.id,
             name: ch.title || ch.name || '',
             description: ch.description || '',
-            subject_id: subject.id,
-            subject: subject,
-          }))
-          allChapters.push(...chapters)
-        }
-      } catch (error) {
-        console.error(`Error fetching chapters for subject ${subject.id}:`, error)
-      }
-    }
-    
-    return allChapters
+          subject_id: ch.subject_id,
+          subject: ch.subject,
+          questions: ch.questions || [],
+        }))
+        chaptersPromise = null
+        return chaptersCache
+      })
+      .catch((error) => {
+        chaptersPromise = null
+        throw error
+      })
+
+    return chaptersPromise
   },
 }

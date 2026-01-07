@@ -1,5 +1,10 @@
 import api from './api'
 import type { LoginCredentials, RegisterData, AuthResponse, Student } from '@/types'
+import { subjectService } from './subjectService'
+import { chapterService } from './chapterService'
+import { resultService } from './resultService'
+import { centerService } from './centerService'
+import { courseService } from './courseService'
 
 export const authService = {
   // Student Authentication
@@ -42,6 +47,13 @@ export const authService = {
     } catch (error) {
       console.error('Logout error:', error)
     } finally {
+      // Clear all caches to prevent data leakage between users
+      subjectService.clearCache()
+      chapterService.clearCache()
+      resultService.clearCache()
+      centerService.clearCache()
+      courseService.clearCache()
+      
       localStorage.removeItem('token')
       localStorage.removeItem('user')
     }
