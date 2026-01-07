@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Home,
   BookOpen,
@@ -11,10 +12,13 @@ import {
   GraduationCap,
   Building2,
   UserCircle,
+  LogOut,
 } from 'lucide-react'
 import { SidebarOption } from './SidebarOption'
 import { SidebarTitle } from './SidebarTitle'
 import { SidebarToggle } from './SidebarToggle'
+import { authService } from '@/services/auth'
+import { useToast } from '@/context/ToastContext'
 import type { UserRole } from '@/types'
 import type { LucideIcon } from 'lucide-react'
 
@@ -79,6 +83,8 @@ export const Sidebar = ({
   isMobileMenuOpen = false,
   setIsMobileMenuOpen,
 }: SidebarProps) => {
+  const navigate = useNavigate()
+  const { showToast } = useToast()
   const [open, setOpen] = useState(true)
   const menuItems = getMenuItems(userRole)
 
@@ -89,6 +95,31 @@ export const Sidebar = ({
     // Close mobile menu when item is clicked
     if (setIsMobileMenuOpen && isMobileMenuOpen) {
       setIsMobileMenuOpen(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    try {
+      // Get user name for goodbye message
+      const currentUserName = userName || 'there'
+      
+      await authService.logout()
+      
+      // Show goodbye toast
+      showToast(`Goodbye, ${currentUserName}! See you soon.`, 'info')
+      
+      // Small delay to show toast before navigation
+      setTimeout(() => {
+        navigate('/login')
+      }, 500)
+    } catch (error) {
+      console.error('Logout error:', error)
+      // Still show goodbye message and navigate even if logout API call fails
+      const currentUserName = userName || 'there'
+      showToast(`Goodbye, ${currentUserName}! See you soon.`, 'info')
+      setTimeout(() => {
+        navigate('/login')
+      }, 500)
     }
   }
 
@@ -118,8 +149,21 @@ export const Sidebar = ({
         ))}
       </div>
 
+      {/* Logout Button */}
+      <div className="pt-4 border-t border-gray-200 dark:border-gray-800 mt-auto">
+        <button
+          onClick={handleLogout}
+          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors ${
+            !isExpanded ? 'justify-center' : ''
+          }`}
+        >
+          <LogOut className="h-5 w-5 shrink-0" />
+          {isExpanded && <span className="text-sm font-medium">Logout</span>}
+        </button>
+      </div>
+
       {/* Hide toggle on mobile */}
-      <div className="hidden md:block">
+      <div className="hidden md:block mt-4">
         <SidebarToggle open={open} setOpen={setOpen} />
       </div>
     </nav>

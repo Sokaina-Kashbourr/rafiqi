@@ -9,7 +9,7 @@ export const SidebarToggle = ({ open, setOpen }: SidebarToggleProps) => {
   return (
     <button
       onClick={() => setOpen(!open)}
-      className="absolute bottom-0 left-0 right-0 border-t border-gray-200 dark:border-gray-800 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800"
+      className="w-full transition-colors hover:bg-gray-50 dark:hover:bg-gray-800"
     >
       <div className="flex items-center p-3">
         <div className="grid size-10 place-content-center">
