@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { ChapterCard } from '@/components/chapters/ChapterCard'
 import CourseList from '@/components/courses/CourseList'
+import NotFound from '@/pages/NotFound'
 import { BookOpen, GraduationCap } from 'lucide-react'
 import { subjectService } from '@/services/subjectService'
 import { routes } from '@/constants/routes'
@@ -21,11 +22,14 @@ export default function StudentSubjectDetail() {
   const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const hasFetchedRef = useRef(false)
 
   useEffect(() => {
-    const fetchSubject = async () => {
-      if (!subjectId) return
+    if (!subjectId) return
+    if (hasFetchedRef.current) return
+    hasFetchedRef.current = true
 
+    const fetchSubject = async () => {
       try {
         setLoading(true)
         const data = await subjectService.getSubjectById(subjectId)
@@ -46,11 +50,21 @@ export default function StudentSubjectDetail() {
         if (data.courses && Array.isArray(data.courses)) {
           setCourses(data.courses)
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('Error fetching subject:', err)
-        setError('Failed to load subject. Please try again.')
+        if (err.response?.status === 404) {
+          setError('not_found') // Use special flag for not found
+          setLoading(false) // Stop loading immediately
+        } else if (err.response?.status === 403) {
+          setError('unauthorized') // Use special flag for unauthorized
+          setLoading(false) // Stop loading immediately
+        } else {
+          setError('Failed to load subject. Please try again.')
+          setLoading(false)
+        }
+        hasFetchedRef.current = false // Reset on error to allow retry
       } finally {
-        setLoading(false)
+        // Loading is set in catch block
       }
     }
 
@@ -70,22 +84,39 @@ export default function StudentSubjectDetail() {
   if (loading) {
     return (
       <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="flex items-center justify-center h-64">
-          <p className="text-gray-500 dark:text-gray-400">Loading subject...</p>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="animate-spin rounded-full border-4 border-gray-300 border-t-yellow-600 h-12 w-12"></div>
         </div>
       </DashboardLayout>
     )
   }
 
   if (error || !subject) {
+    const isNotFound = error === 'not_found'
+    const isUnauthorized = error === 'unauthorized'
+    
+    let title = 'Subject Not Found'
+    let message = 'The subject you are looking for does not exist.'
+    
+    if (isUnauthorized) {
+      title = 'Access Denied'
+      message = 'You do not have permission to access this subject.'
+    } else if (isNotFound) {
+      title = 'Subject Not Found'
+      message = 'The subject you are looking for does not exist or has been removed.'
+    } else if (error) {
+      title = 'Error Loading Subject'
+      message = error
+    }
+    
     return (
-      <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="text-center py-12">
-          <p className="text-gray-500 dark:text-gray-400">
-            {error || 'Subject not found'}
-          </p>
-        </div>
-      </DashboardLayout>
+      <NotFound
+        title={title}
+        message={message}
+        backTo={routes.student.subjects}
+        backLabel="Back to Subjects"
+        useUnauthorizedAnimation={isUnauthorized}
+      />
     )
   }
 
@@ -122,7 +153,7 @@ export default function StudentSubjectDetail() {
             <div className="text-center py-16">
               <motion.img
                 src={noDataIllustration}
-                alt="No chapters found"
+                alt="No chapters available"
                 className="w-64 h-64 mx-auto mb-6"
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ 
@@ -144,7 +175,7 @@ export default function StudentSubjectDetail() {
                 No Chapters Available
               </h3>
               <p className="text-gray-500 dark:text-gray-400 text-lg">
-                This subject doesn't have any chapters yet. They will appear here once added.
+                No chapters available for this subject
               </p>
             </div>
           )}

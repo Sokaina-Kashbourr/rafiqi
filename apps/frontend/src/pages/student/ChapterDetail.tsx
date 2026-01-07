@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
+import { Button } from '@/components/common'
+import NotFound from '@/pages/NotFound'
 import { ChevronRight, HelpCircle, Video, ExternalLink } from 'lucide-react'
 import { chapterService } from '@/services/chapterService'
+import { routes } from '@/constants/routes'
 import type { Chapter, Subject, Question } from '@/types'
 import noDataIllustration from '@/assets/images/undraw_no-data_ig65.svg'
 
@@ -20,18 +23,27 @@ export default function StudentChapterDetail() {
 
   useEffect(() => {
     const fetchChapter = async () => {
-      if (!chapterId) return
+      if (!chapterId) {
+        setLoading(false)
+        return
+      }
 
       try {
         setLoading(true)
+        setError(null)
         const data = await chapterService.getChapterById(chapterId)
         setChapter(data)
         setQuestions(data.questions || [])
-        // Handle video_url from backend (could be videoUrl or video_url)
         setVideoUrl((data as any).video_url || (data as any).videoUrl || null)
-      } catch (err) {
+      } catch (err: any) {
         console.error('Error fetching chapter:', err)
-        setError('Failed to load chapter. Please try again.')
+        if (err.response?.status === 404) {
+          setError('not_found')
+        } else if (err.response?.status === 403) {
+          setError('unauthorized')
+        } else {
+          setError('Failed to load chapter. Please try again.')
+        }
       } finally {
         setLoading(false)
       }
@@ -43,22 +55,39 @@ export default function StudentChapterDetail() {
   if (loading) {
     return (
       <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="flex items-center justify-center h-64">
-          <p className="text-gray-500 dark:text-gray-400">Loading chapter...</p>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="animate-spin rounded-full border-4 border-gray-300 border-t-yellow-600 h-12 w-12"></div>
         </div>
       </DashboardLayout>
     )
   }
 
   if (error || !chapter) {
+    const isNotFound = error === 'not_found'
+    const isUnauthorized = error === 'unauthorized'
+    
+    let title = 'Chapter Not Found'
+    let message = 'The chapter you are looking for does not exist.'
+    
+    if (isUnauthorized) {
+      title = 'Access Denied'
+      message = 'You do not have permission to access this chapter.'
+    } else if (isNotFound) {
+      title = 'Chapter Not Found'
+      message = 'The chapter you are looking for does not exist or has been removed.'
+    } else if (error) {
+      title = 'Error Loading Chapter'
+      message = error
+    }
+    
     return (
-      <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="text-center py-12">
-          <p className="text-gray-500 dark:text-gray-400">
-            {error || 'Chapter not found'}
-          </p>
-        </div>
-      </DashboardLayout>
+      <NotFound
+        title={title}
+        message={message}
+        backTo={routes.student.chapters}
+        backLabel="Back to Chapters"
+        useUnauthorizedAnimation={isUnauthorized}
+      />
     )
   }
 
@@ -123,22 +152,19 @@ export default function StudentChapterDetail() {
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                   Read and practice all questions for this chapter
                 </p>
-                <button
-                  onClick={() => {
-                    // TODO: Navigate to questions page
-                    navigate(`/student/chapters/${chapterId}/questions`)
-                  }}
-                  className="w-full px-4 py-2 bg-rafiq-blue-600 dark:bg-rafiq-blue-500 text-white rounded-lg font-medium hover:bg-rafiq-blue-700 dark:hover:bg-rafiq-blue-600 transition-colors"
+                <Button
+                  onClick={() => navigate(`/student/chapters/${chapterId}/questions`)}
+                  className="w-full font-medium"
                 >
                   Read Questions
-                </button>
+                </Button>
               </div>
             </div>
           ) : (
             <div className="text-center py-16">
               <motion.img
                 src={noDataIllustration}
-                alt="No questions found"
+                alt="No questions available"
                 className="w-64 h-64 mx-auto mb-6"
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ 
@@ -160,7 +186,7 @@ export default function StudentChapterDetail() {
                 No Questions Available
               </h3>
               <p className="text-gray-500 dark:text-gray-400 text-lg">
-                This chapter doesn't have any questions yet. Check back later!
+                No questions available for this chapter
               </p>
             </div>
           )}
