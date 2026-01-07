@@ -31,7 +31,7 @@ export default function Toast({ toasts, onRemove, position = 'top-right' }: Toas
         return <XCircle className={cn(iconClass, 'text-rafiq-orange-600 dark:text-rafiq-orange-400')} />
       case 'info':
       default:
-        return <Info className={cn(iconClass, 'text-rafiq-blue-600 dark:text-rafiq-blue-400')} />
+        return <Info className={cn(iconClass, 'text-yellow-600 dark:text-yellow-400')} />
     }
   }
 
@@ -63,9 +63,9 @@ export default function Toast({ toasts, onRemove, position = 'top-right' }: Toas
       default:
         return cn(
           baseStyles,
-          'bg-rafiq-blue-50 dark:bg-rafiq-blue-900/20',
-          'border-rafiq-blue-200 dark:border-rafiq-blue-800',
-          'text-rafiq-blue-900 dark:text-rafiq-blue-100'
+          'bg-yellow-50 dark:bg-yellow-900/20',
+          'border-yellow-200 dark:border-yellow-800',
+          'text-yellow-900 dark:text-yellow-100'
         )
     }
   }
@@ -82,26 +82,47 @@ export default function Toast({ toasts, onRemove, position = 'top-right' }: Toas
   return (
     <div className={cn('fixed z-[9999] flex flex-col gap-2 max-w-sm w-full', positionClasses[position])}>
       <AnimatePresence>
-        {toasts.map((toast) => (
-          <motion.div
-            key={toast.id}
-            initial={{ opacity: 0, y: -20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className={getToastStyles(toast.type)}
-          >
-            {getIcon(toast.type)}
-            <span className="flex-1 text-sm font-medium">{toast.message}</span>
-            <button
-              className="flex-shrink-0 p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
-              onClick={() => onRemove(toast.id)}
-              aria-label="Dismiss notification"
+        {toasts.map((toast) => {
+          // Determine slide direction based on position
+          const isRight = position.includes('right')
+          const isLeft = position.includes('left')
+          const isCenter = position.includes('center')
+          
+          let initialX = 0
+          let exitX = 0
+          
+          if (isRight) {
+            initialX = 400 // Slide from right
+            exitX = 400
+          } else if (isLeft) {
+            initialX = -400 // Slide from left
+            exitX = -400
+          } else if (isCenter) {
+            initialX = 0
+            exitX = 0
+          }
+          
+          return (
+            <motion.div
+              key={toast.id}
+              initial={{ opacity: 0, x: initialX, scale: 0.95 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: exitX, scale: 0.95 }}
+              transition={{ duration: 0.3, ease: 'easeOut' }}
+              className={getToastStyles(toast.type)}
             >
-              <X className="h-4 w-4" />
-            </button>
-          </motion.div>
-        ))}
+              {getIcon(toast.type)}
+              <span className="flex-1 text-sm font-medium">{toast.message}</span>
+              <button
+                className="flex-shrink-0 p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 transition-colors"
+                onClick={() => onRemove(toast.id)}
+                aria-label="Dismiss notification"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </motion.div>
+          )
+        })}
       </AnimatePresence>
     </div>
   )

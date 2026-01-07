@@ -16,7 +16,7 @@ export const routes = {
     subjects: '/student/subjects',
     subjectDetail: (id: number | string) => `/student/subjects/${id}`,
     chapterDetail: (id: number | string) => `/student/chapters/${id}`,
-    quizCreate: '/student/quizzes/create',
+    quizzes: '/student/quizzes',
     quizView: (id: number | string) => `/student/quizzes/${id}`,
     results: '/student/results',
     resultDetail: (id: number | string) => `/student/results/${id}`,
