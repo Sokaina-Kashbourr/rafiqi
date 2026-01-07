@@ -16,8 +16,8 @@ use App\Http\Controllers\Student\CenterController as StudentCenter;
 use App\Http\Controllers\Student\CourseController as StudentCourse;
 use App\Http\Controllers\Student\SubjectController as StudentSubject;
 use App\Http\Controllers\Student\ChapterController as StudentChapter;
-use App\Http\Controllers\Student\ResultController;
 use App\Http\Controllers\Student\ProfileController as StudentProfile;
+use App\Http\Controllers\Student\ResultController;
 
 // General Auth Routes
 Route::post('/login', [AuthController::class, 'login']);
@@ -79,13 +79,10 @@ Route::middleware(['auth:sanctum', 'center'])->prefix('center')->group(function 
 
 // Student Routes
 Route::middleware(['auth:sanctum', 'student'])->prefix('student')->group(function () {
-    // Get current authenticated student
-    Route::get('/me', [StudentAuth::class, 'me']);
-    
     // Profile Management
     Route::get('/profile', [StudentProfile::class, 'show']);
     Route::put('/profile', [StudentProfile::class, 'update']);
-    
+
     // View Centers
     Route::get('/centers', [StudentCenter::class, 'index']);
     Route::get('/centers/{id}', [StudentCenter::class, 'show']);
@@ -99,9 +96,11 @@ Route::middleware(['auth:sanctum', 'student'])->prefix('student')->group(functio
     Route::get('/subjects/{id}', [StudentSubject::class, 'show']);
 
     // View Chapters
+    Route::get('/chapters', [StudentChapter::class, 'index']);
     Route::get('/chapters/{id}', [StudentChapter::class, 'show']);
 
     // Quiz
+    Route::get('/quizzes/{id}', [QuizController::class, 'show']);
     Route::post('/quizzes', [QuizController::class, 'store']);
     Route::post('/quizzes/{quiz}/submit', [QuizController::class, 'submit']);
 
