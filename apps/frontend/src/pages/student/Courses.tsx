@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
+import { Skeleton } from '@/components/common'
 import CourseList from '@/components/courses/CourseList'
 import { courseService } from '@/services/courseService'
 import { routes } from '@/constants/routes'
@@ -16,16 +17,28 @@ export default function StudentCourses() {
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const debouncedSearch = useDebounce(searchQuery, 300)
+  const hasFetchedRef = useRef(false)
   const isInitialMount = useRef(true)
 
   useEffect(() => {
+    // One-time guard to prevent duplicate API calls on initial mount
+    const isSearching = debouncedSearch && debouncedSearch.trim() !== ''
+    
+    // For initial load (no search), use the guard
+    if (!isSearching && hasFetchedRef.current) return
+    
+    // For searches, allow them but don't set the guard
+    if (!isSearching) {
+      hasFetchedRef.current = true
+    }
+
     const fetchCourses = async () => {
       try {
         // Only show full-page loading on initial mount
-        if (isInitialMount.current) {
+        if (isInitialMount.current && !isSearching) {
           setLoading(true)
           isInitialMount.current = false
-        } else {
+        } else if (isSearching) {
           // Show search loading overlay on cards only
           setSearchLoading(true)
         }
@@ -36,6 +49,9 @@ export default function StudentCourses() {
       } catch (err) {
         console.error('Error fetching courses:', err)
         setError('Failed to load courses. Please try again.')
+        if (!isSearching) {
+          hasFetchedRef.current = false // Reset on error to allow retry
+        }
       } finally {
         setLoading(false)
         setSearchLoading(false)
@@ -53,8 +69,22 @@ export default function StudentCourses() {
   if (loading) {
     return (
       <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="flex items-center justify-center h-64">
-          <p className="text-gray-500 dark:text-gray-400">Loading courses...</p>
+        <div className="w-full max-w-6xl mx-auto">
+          {/* Header Skeleton */}
+          <div className="mb-8">
+            <Skeleton variant="text" width="200px" height="48px" className="mb-2" />
+            <Skeleton variant="text" width="300px" height="24px" />
+          </div>
+          {/* Search Skeleton */}
+          <div className="mb-6">
+            <Skeleton variant="text" width="100%" height="40px" />
+          </div>
+          {/* Courses Grid Skeleton */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <Skeleton key={index} variant="card" width="100%" height="200px" />
+            ))}
+          </div>
         </div>
       </DashboardLayout>
     )

@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { useQuizzes } from '@/hooks/useQuizzes'
 import { subjectService } from '@/services/subjectService'
@@ -8,7 +7,6 @@ import { chapterService } from '@/services/chapterService'
 import type { Subject, Chapter } from '@/types'
 import { routes } from '@/constants/routes'
 import { BookOpen, HelpCircle, AlertCircle } from 'lucide-react'
-import noDataIllustration from '@/assets/images/undraw_no-data_ig65.svg'
 
 export default function QuizCreate() {
   const navigate = useNavigate()
@@ -141,34 +139,7 @@ export default function QuizCreate() {
             {loadingChapters ? (
               <p className="text-gray-500 dark:text-gray-400 py-4">Loading chapters...</p>
             ) : chapters.length === 0 ? (
-              <div className="text-center py-16">
-                <motion.img
-                  src={noDataIllustration}
-                  alt="No chapters found"
-                  className="w-64 h-64 mx-auto mb-6"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ 
-                    opacity: 1, 
-                    scale: 1,
-                    y: [0, -10, 0], // Floating animation
-                  }}
-                  transition={{ 
-                    opacity: { duration: 0.6 },
-                    scale: { duration: 0.6 },
-                    y: {
-                      duration: 3,
-                      repeat: Infinity,
-                      ease: "easeInOut"
-                    }
-                  }}
-                />
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-                  No Chapters Available
-                </h3>
-                <p className="text-gray-500 dark:text-gray-400 text-lg">
-                  There are no chapters available to create a quiz from.
-                </p>
-              </div>
+              <p className="text-gray-500 dark:text-gray-400 py-4">No chapters available</p>
             ) : (
               <div className="space-y-4 max-h-96 overflow-y-auto">
                 {subjects.map((subject) => {

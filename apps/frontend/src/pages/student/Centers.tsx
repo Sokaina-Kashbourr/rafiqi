@@ -1,13 +1,12 @@
 import { useEffect, useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
+import { Skeleton } from '@/components/common'
 import { centerService } from '@/services/centerService'
 import { routes } from '@/constants/routes'
 import { useDebounce } from '@/hooks/useDebounce'
 import type { Center } from '@/types/course.types'
 import { Building2, MapPin, Phone, Mail, Search } from 'lucide-react'
-import noDataIllustration from '@/assets/images/undraw_no-data_ig65.svg'
 
 export default function StudentCenters() {
   const navigate = useNavigate()
@@ -17,16 +16,28 @@ export default function StudentCenters() {
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const debouncedSearch = useDebounce(searchQuery, 300)
+  const hasFetchedRef = useRef(false)
   const isInitialMount = useRef(true)
 
   useEffect(() => {
+    // One-time guard to prevent duplicate API calls on initial mount
+    const isSearching = debouncedSearch && debouncedSearch.trim() !== ''
+    
+    // For initial load (no search), use the guard
+    if (!isSearching && hasFetchedRef.current) return
+    
+    // For searches, allow them but don't set the guard
+    if (!isSearching) {
+      hasFetchedRef.current = true
+    }
+
     const fetchCenters = async () => {
       try {
         // Only show full-page loading on initial mount
-        if (isInitialMount.current) {
+        if (isInitialMount.current && !isSearching) {
           setLoading(true)
           isInitialMount.current = false
-        } else {
+        } else if (isSearching) {
           // Show search loading overlay on cards only
           setSearchLoading(true)
         }
@@ -37,6 +48,9 @@ export default function StudentCenters() {
       } catch (err) {
         console.error('Error fetching centers:', err)
         setError('Failed to load centers. Please try again.')
+        if (!isSearching) {
+          hasFetchedRef.current = false // Reset on error to allow retry
+        }
       } finally {
         setLoading(false)
         setSearchLoading(false)
@@ -54,8 +68,22 @@ export default function StudentCenters() {
   if (loading) {
     return (
       <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="flex items-center justify-center h-64">
-          <p className="text-gray-500 dark:text-gray-400">Loading centers...</p>
+        <div className="w-full max-w-6xl mx-auto">
+          {/* Header Skeleton */}
+          <div className="mb-8">
+            <Skeleton variant="text" width="200px" height="48px" className="mb-2" />
+            <Skeleton variant="text" width="300px" height="24px" />
+          </div>
+          {/* Search Skeleton */}
+          <div className="mb-6">
+            <Skeleton variant="text" width="100%" height="40px" />
+          </div>
+          {/* Centers Grid Skeleton */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <Skeleton key={index} variant="card" width="100%" height="200px" />
+            ))}
+          </div>
         </div>
       </DashboardLayout>
     )
@@ -113,76 +141,23 @@ export default function StudentCenters() {
               </div>
             )}
             {centers.length === 0 ? (
-              <div className="text-center py-16">
-                <motion.img
-                  src={noDataIllustration}
-                  alt="No centers found"
-                  className="w-64 h-64 mx-auto mb-6"
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ 
-                    opacity: 1, 
-                    scale: 1,
-                    y: [0, -10, 0], // Floating animation
-                  }}
-                  transition={{ 
-                    opacity: { duration: 0.6 },
-                    scale: { duration: 0.6 },
-                    y: {
-                      duration: 3,
-                      repeat: Infinity,
-                      ease: "easeInOut"
-                    }
-                  }}
-                />
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-                  No Centers Found
-                </h3>
-                <p className="text-gray-500 dark:text-gray-400 text-lg">
-                  We couldn't find any learning centers matching your search.
-                </p>
+              <div className="text-center py-12">
+                <p className="text-gray-500 dark:text-gray-400">No centers available</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {centers.map((center) => {
-              const centerName = (center as any).user?.name || center.name || 'Unnamed Center'
-              const centerInitials = centerName
-                .split(' ')
-                .map((word: string) => word[0])
-                .join('')
-                .toUpperCase()
-                .slice(0, 2)
-              
-              return (
+            {centers.map((center) => (
               <div
                 key={center.id}
                 onClick={() => handleCenterClick(center)}
                 className="p-6 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm hover:shadow-md transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-3 mb-4">
-                  {center.img_url ? (
-                    <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
-                      <img
-                        src={center.img_url}
-                        alt={centerName}
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          // Replace with placeholder on error
-                          const target = e.target as HTMLImageElement
-                          target.style.display = 'none'
-                          const parent = target.parentElement
-                          if (parent) {
-                            parent.innerHTML = `<div class="w-full h-full rounded-full flex items-center justify-center font-semibold text-gray-700 dark:text-gray-800 text-sm bg-yellow-200 dark:bg-yellow-300">${centerInitials}</div>`
-                          }
-                        }}
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-12 h-12 rounded-full flex items-center justify-center font-semibold text-gray-700 dark:text-gray-800 text-sm bg-yellow-200 dark:bg-yellow-300 shadow-sm flex-shrink-0">
-                      {centerInitials}
-                    </div>
-                  )}
+                  <div className="p-2 bg-rafiq-blue-50 dark:bg-rafiq-blue-900/20 rounded-lg">
+                    <Building2 className="h-6 w-6 text-rafiq-blue-600 dark:text-rafiq-blue-400" />
+                  </div>
                   <h3 className="font-semibold text-lg text-gray-900 dark:text-gray-100">
-                    {centerName}
+                    {(center as any).user?.name || center.name || 'Unnamed Center'}
                   </h3>
                 </div>
                 {center.description && (
@@ -211,8 +186,7 @@ export default function StudentCenters() {
                   )}
                 </div>
               </div>
-            )
-            })}
+            ))}
               </div>
             )}
           </div>

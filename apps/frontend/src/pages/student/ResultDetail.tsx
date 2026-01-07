@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
+import { Button } from '@/components/common'
 import QuizResults from '@/components/quizzes/QuizResults'
 import QuizQuestion from '@/components/quizzes/QuizQuestion'
 import { resultService } from '@/services/resultService'
@@ -61,8 +63,8 @@ export default function ResultDetail() {
   if (loading) {
     return (
       <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="flex items-center justify-center h-64">
-          <p className="text-gray-500 dark:text-gray-400">Loading results...</p>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="animate-spin rounded-full border-4 border-gray-300 border-t-yellow-600 h-12 w-12"></div>
         </div>
       </DashboardLayout>
     )
@@ -73,12 +75,13 @@ export default function ResultDetail() {
       <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
         <div className="text-center py-12">
           <p className="text-gray-500 dark:text-gray-400 text-lg">{error || 'Result not found'}</p>
-          <Link
-            to={routes.student.quizCreate}
-            className="mt-4 inline-block px-6 py-2 bg-rafiq-blue-600 text-white rounded-lg hover:bg-rafiq-blue-700 transition-colors"
+          <Button
+            to={routes.student.quizzes}
+            variant="yellow"
+            leftIcon={<ChevronUp className="h-4 w-4" />}
           >
             Back to Quizzes
-          </Link>
+          </Button>
         </div>
       </DashboardLayout>
     )
@@ -92,18 +95,24 @@ export default function ResultDetail() {
     <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
       <div className="w-full max-w-6xl mx-auto">
         {/* Back Button */}
-        <Link
-          to={routes.student.quizCreate}
-          className="inline-flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 mb-6 transition-colors"
+        <Button
+          to={routes.student.quizzes}
+          variant="yellow"
+          leftIcon={<ChevronUp className="h-4 w-4" />}
+          className="mb-6"
         >
-          <ChevronUp className="h-4 w-4" />
           Back to Quizzes
-        </Link>
+        </Button>
 
         {/* Results Summary */}
-        <div className="mb-8">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-8"
+        >
           <QuizResults result={result} details={details} />
-        </div>
+        </motion.div>
 
         {/* Questions Review */}
         {details.length > 0 && (
@@ -113,32 +122,50 @@ export default function ResultDetail() {
             </h2>
 
             {/* Question Navigation */}
-            <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg"
+            >
               <div className="flex flex-wrap gap-2">
                 {details.map((detail, index) => {
                   const isCurrent = index === currentQuestionIndex
                   return (
-                    <button
+                    <motion.button
                       key={detail.id}
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.3, delay: index * 0.05 }}
                       onClick={() => setCurrentQuestionIndex(index)}
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.95 }}
                       className={`w-10 h-10 rounded-lg text-sm font-medium transition-all ${
                         isCurrent
-                          ? 'bg-rafiq-blue-600 text-white ring-2 ring-rafiq-blue-300'
+                          ? 'bg-yellow-600 text-white ring-2 ring-yellow-300'
                           : detail.is_correct
                             ? 'bg-green-500 text-white hover:bg-green-600'
                             : 'bg-red-500 text-white hover:bg-red-600'
                       }`}
                     >
                       {index + 1}
-                    </button>
+                    </motion.button>
                   )
                 })}
               </div>
-            </div>
+            </motion.div>
 
             {/* Current Question */}
+            <AnimatePresence mode="wait">
             {currentQuestion && currentDetail && (
-              <div className="mb-6">
+                <motion.div
+                  key={currentQuestionIndex}
+                  initial={{ opacity: 0, x: 50 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -50 }}
+                  transition={{ duration: 0.4, ease: "easeInOut" }}
+                  className="mb-6"
+                >
                 <QuizQuestion
                   question={currentQuestion}
                   questionNumber={currentQuestionIndex + 1}
@@ -149,30 +176,34 @@ export default function ResultDetail() {
                   correctAnswer={currentQuestion.correct_option}
                   isCorrect={currentDetail.is_correct}
                 />
-              </div>
+                </motion.div>
             )}
+            </AnimatePresence>
 
             {/* Navigation */}
             <div className="flex items-center justify-between gap-4">
-              <button
+              <Button
                 onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
                 disabled={currentQuestionIndex === 0}
-                className="flex items-center gap-2 px-6 py-3 border border-gray-300 dark:border-gray-700 rounded-lg font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                variant="outline"
+                size="md"
+                leftIcon={<ChevronLeft className="h-5 w-5" />}
+                className="font-medium"
               >
-                <ChevronLeft className="h-5 w-5" />
                 Previous
-              </button>
+              </Button>
 
               {currentQuestionIndex < details.length - 1 && (
-                <button
+                <Button
                   onClick={() =>
                     setCurrentQuestionIndex((prev) => Math.min(details.length - 1, prev + 1))
                   }
-                  className="flex items-center gap-2 px-6 py-3 bg-rafiq-blue-600 dark:bg-rafiq-blue-500 text-white rounded-lg font-medium hover:bg-rafiq-blue-700 dark:hover:bg-rafiq-blue-600 transition-colors"
+                  size="md"
+                  rightIcon={<ChevronLeft className="h-5 w-5 rotate-180" />}
+                  className="font-medium"
                 >
                   Next
-                  <ChevronLeft className="h-5 w-5 rotate-180" />
-                </button>
+                </Button>
               )}
             </div>
           </div>
