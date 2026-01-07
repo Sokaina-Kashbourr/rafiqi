@@ -1,5 +1,10 @@
+import { useState, useEffect } from 'react'
+import Lottie from 'lottie-react'
+import JSZip from 'jszip'
 import type { Result, ResultDetail as ResultDetailType } from '@/types/quiz.types'
 import { CheckCircle2, XCircle, Award, Clock } from 'lucide-react'
+
+const CELEBRATION_ANIMATION_URL = 'https://lottie.host/de475150-376b-4082-84aa-5e220e749367/uawpWGfPgj.lottie'
 
 interface QuizResultsProps {
   result: Result
@@ -19,6 +24,57 @@ export default function QuizResults({ result, details = [] }: QuizResultsProps) 
       : (resultDetails.length > 0 ? resultDetails.filter((d: any) => d?.is_correct).length : 0))
   
   const percentage = totalQuestions > 0 ? Math.round((correctAnswers / totalQuestions) * 100) : 0
+  const hasPassed = percentage >= 60
+
+  // Celebration animation state
+  const [celebrationAnimation, setCelebrationAnimation] = useState<object | null>(null)
+
+  useEffect(() => {
+    if (!hasPassed) return
+
+    const fetchAnimation = async () => {
+      try {
+        // Try to fetch as JSON first
+        try {
+          const jsonUrl = CELEBRATION_ANIMATION_URL.replace('.lottie', '.json')
+          const jsonResponse = await fetch(jsonUrl)
+          if (jsonResponse.ok) {
+            const data = await jsonResponse.json()
+            setCelebrationAnimation(data)
+            return
+          }
+        } catch (jsonError) {
+          // JSON fetch failed, try .lottie extraction
+        }
+
+        // If JSON fetch fails, fetch the .lottie file (ZIP) and extract
+        const response = await fetch(CELEBRATION_ANIMATION_URL)
+        if (!response.ok) {
+          throw new Error(`Failed to fetch Lottie file: ${response.statusText}`)
+        }
+
+        const blob = await response.blob()
+        const zip = await JSZip.loadAsync(blob)
+
+        const animationFiles = Object.keys(zip.files).filter(name =>
+          name.startsWith('animations/') && name.endsWith('.json')
+        )
+
+        if (animationFiles.length > 0) {
+          const animationFile = zip.files[animationFiles[0]]
+          const animationJson = await animationFile.async('string')
+          const data = JSON.parse(animationJson)
+          setCelebrationAnimation(data)
+        } else {
+          console.error('No animation JSON found in .lottie file')
+        }
+      } catch (error) {
+        console.error('Error loading celebration animation:', error)
+      }
+    }
+
+    fetchAnimation()
+  }, [hasPassed])
 
   const getScoreColor = () => {
     if (percentage >= 80) return 'text-green-600 dark:text-green-400'
@@ -35,8 +91,20 @@ export default function QuizResults({ result, details = [] }: QuizResultsProps) 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-6">
       {/* Score Summary */}
-      <div className={`rounded-xl border-2 p-8 ${getScoreBgColor()}`}>
-        <div className="text-center">
+      <div className={`rounded-xl border-2 p-8 ${getScoreBgColor()} relative overflow-hidden`}>
+        {/* Celebration Animation Background */}
+        {hasPassed && celebrationAnimation && (
+          <div className="absolute inset-0 flex items-center justify-center opacity-30 pointer-events-none">
+            <Lottie
+              animationData={celebrationAnimation}
+              loop={true}
+              autoplay={true}
+              style={{ width: '100%', height: '100%' }}
+            />
+          </div>
+        )}
+
+        <div className="text-center relative z-10">
           <div className="flex items-center justify-center mb-4">
             <Award className={`h-12 w-12 ${getScoreColor()}`} />
           </div>
@@ -72,7 +140,7 @@ export default function QuizResults({ result, details = [] }: QuizResultsProps) 
 
         <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-6">
           <div className="flex items-center gap-3 mb-2">
-            <Clock className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <Clock className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
             <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Total</span>
           </div>
           <div className="text-2xl font-bold text-gray-900 dark:text-gray-100">{totalQuestions}</div>
