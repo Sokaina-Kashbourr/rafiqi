@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { ChapterCard } from './ChapterCard'
+import { Button } from '@/components/common'
 import { cn } from '@/utils/helpers'
 import type { Subject } from '@/types'
 import noDataIllustration from '@/assets/images/undraw_no-data_ig65.svg'
@@ -79,17 +80,13 @@ export default function ChapterList({
       {/* Filter Bar */}
       <div className="mb-6">
         <div className="flex flex-wrap gap-2">
-          <button
+          <Button
             onClick={() => handleFilterClick(null)}
-            className={cn(
-              'px-4 py-2 rounded-lg text-sm font-medium border-2 transition-all hover:scale-105',
-              activeFilter === null
-                ? 'bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 border-gray-900 dark:border-gray-100'
-                : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700'
-            )}
+            size="md"
+            variant={activeFilter === null ? 'yellow' : 'outline'}
           >
             All Chapters
-          </button>
+          </Button>
           {subjects.map((subject, index) => (
             <button
               key={subject.id}

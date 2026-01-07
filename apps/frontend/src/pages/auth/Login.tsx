@@ -2,6 +2,7 @@ import { useState, FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { authService } from '@/services/auth'
+import { useToast } from '@/context/ToastContext'
 
 interface LoginFormData {
   username: string
@@ -17,6 +18,7 @@ interface FormErrors {
 
 export default function Login() {
   const navigate = useNavigate()
+  const { showToast } = useToast()
   const [formData, setFormData] = useState<LoginFormData>({
     username: '',
     password: '',
@@ -74,6 +76,13 @@ export default function Login() {
           localStorage.setItem('rememberMe', 'true')
         }
 
+        // Get user name for welcome message
+        const userName = response.user?.name || response.user?.username || 'there'
+        const greeting = getTimeBasedGreeting()
+        
+        // Show welcome toast
+        showToast(`Welcome back, ${userName}! ${greeting}`, 'success')
+
         // Navigate to student dashboard
         navigate('/student/dashboard')
       }
@@ -85,6 +94,13 @@ export default function Login() {
     } finally {
       setIsLoading(false)
     }
+  }
+
+  const getTimeBasedGreeting = () => {
+    const hour = new Date().getHours()
+    if (hour < 12) return 'Good morning!'
+    if (hour < 18) return 'Good afternoon!'
+    return 'Good evening!'
   }
 
   return (

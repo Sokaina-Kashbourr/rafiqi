@@ -11,7 +11,6 @@ export interface Center {
   phone_number?: string
   location?: string
   description?: string
-  img_url?: string | null
   courses?: Course[]
 }
 

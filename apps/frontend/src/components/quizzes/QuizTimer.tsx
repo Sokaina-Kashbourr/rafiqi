@@ -4,16 +4,20 @@ import { Clock, AlertTriangle } from 'lucide-react'
 
 interface QuizTimerProps {
   duration: number // Duration in minutes
+  startTime?: string | null // ISO string of when quiz was created
   onTimeUp: () => void
   warningThreshold?: number // Show warning when this many minutes remain
 }
 
-export default function QuizTimer({ duration, onTimeUp, warningThreshold = 5 }: QuizTimerProps) {
+export default function QuizTimer({ duration, startTime, onTimeUp, warningThreshold = 5 }: QuizTimerProps) {
   const [isWarning, setIsWarning] = useState(false)
   const [isExpired, setIsExpired] = useState(false)
 
-  // Calculate end time (duration minutes from now)
-  const endTime = Date.now() + duration * 60 * 1000
+  // Calculate end time based on startTime (quiz creation) + duration
+  // If startTime is provided, use it; otherwise fall back to current time
+  const endTime = startTime 
+    ? new Date(startTime).getTime() + duration * 60 * 1000
+    : Date.now() + duration * 60 * 1000
 
   const handleTick = ({ total, minutes, seconds, completed }: any) => {
     if (completed) {

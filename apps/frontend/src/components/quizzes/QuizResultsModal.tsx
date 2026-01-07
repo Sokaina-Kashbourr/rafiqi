@@ -1,4 +1,5 @@
 import Modal from '@/components/common/Modal'
+import { Button } from '@/components/common'
 import QuizResults from '@/components/quizzes/QuizResults'
 import type { Result } from '@/types/quiz.types'
 import { routes } from '@/constants/routes'
@@ -35,20 +36,23 @@ export default function QuizResultsModal({ isOpen, onClose, result, quizId }: Qu
 
         {/* Action Buttons */}
         <div className="flex gap-4 pt-4 border-t border-gray-200 dark:border-gray-800">
-          <button
+          <Button
             onClick={onClose}
-            className="flex-1 px-6 py-3 border border-gray-300 dark:border-gray-700 rounded-lg font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+            variant="outline"
+            size="md"
+            className="flex-1 font-medium"
           >
             Close
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleViewDetails}
-            className="flex-1 px-6 py-3 bg-rafiq-blue-600 dark:bg-rafiq-blue-500 text-white rounded-lg font-medium hover:bg-rafiq-blue-700 dark:hover:bg-rafiq-blue-600 transition-colors flex items-center justify-center gap-2"
+            size="md"
+            leftIcon={<CheckCircle className="h-5 w-5" />}
+            rightIcon={<ArrowRight className="h-5 w-5" />}
+            className="flex-1 font-medium"
           >
-            <CheckCircle className="h-5 w-5" />
             View Detailed Results
-            <ArrowRight className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>

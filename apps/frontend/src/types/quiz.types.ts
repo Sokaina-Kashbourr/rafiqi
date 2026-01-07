@@ -17,6 +17,11 @@ export interface Quiz {
 
 export interface QuizWithQuestions extends Quiz {
   questions: Question[]
+  quiz_id?: number // For show response
+  requested?: number // For show response
+  count?: number // For show response
+  status?: 'in_progress' | 'submitted' // For show response
+  created_at?: string // ISO string of when quiz was created
 }
 
 export interface CreateQuizRequest {
@@ -31,6 +36,7 @@ export interface GenerateQuizResponse {
   requested: number
   count: number
   questions: Question[]
+  warning?: string // Optional warning message when fewer questions available
 }
 
 export interface SubmitQuizRequest {

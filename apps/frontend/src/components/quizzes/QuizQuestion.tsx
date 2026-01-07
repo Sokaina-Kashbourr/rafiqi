@@ -58,7 +58,7 @@ export default function QuizQuestion({
       </div>
 
       {/* Question Text */}
-      <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-6">
+      <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-6 text-center">
         {question.question_text}
       </h2>
 
@@ -70,9 +70,11 @@ export default function QuizQuestion({
           const isWrongSelected = showResult && isSelected && !isCorrect && option !== correctAnswer
 
           let optionStyle = 'border-gray-200 dark:border-gray-700 hover:border-rafiq-blue-300 dark:hover:border-rafiq-blue-600'
+          let animationClass = ''
           if (showResult) {
             if (isCorrectOption) {
               optionStyle = 'border-green-500 bg-green-50 dark:bg-green-900/20'
+              animationClass = 'shining-border'
             } else if (isWrongSelected) {
               optionStyle = 'border-red-500 bg-red-50 dark:bg-red-900/20'
             }
@@ -86,9 +88,9 @@ export default function QuizQuestion({
               type="button"
               onClick={() => !showResult && onAnswerSelect(option)}
               disabled={showResult}
-              className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+              className={`w-full text-left p-4 rounded-lg border-2 transition-all relative overflow-hidden ${
                 showResult ? 'cursor-default' : 'cursor-pointer hover:shadow-md'
-              } ${optionStyle}`}
+              } ${optionStyle} ${animationClass}`}
             >
               <div className="flex items-center gap-3">
                 {isMultipleChoice ? (

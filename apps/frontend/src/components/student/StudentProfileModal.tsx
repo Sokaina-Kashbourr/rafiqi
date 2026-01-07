@@ -26,7 +26,7 @@ export default function StudentProfileModal({ isOpen, onClose, onUpdate }: Stude
     confirmPassword: '',
   })
 
-  // Available streams (hardcoded for now)
+  // Available streams (read-only display)
   const streams: Stream[] = [
     { id: 1, name: 'science', description: 'Science stream' },
     { id: 2, name: 'literature', description: 'Literature stream' },
@@ -90,7 +90,6 @@ export default function StudentProfileModal({ isOpen, onClose, onUpdate }: Stude
         phone_number: formData.phone_number || null,
         city: formData.city || null,
         school_name: formData.school_name || null,
-        stream_id: formData.stream_id || undefined,
       }
 
       if (formData.password) {
@@ -231,25 +230,20 @@ export default function StudentProfileModal({ isOpen, onClose, onUpdate }: Stude
                   />
                 </div>
 
-                {/* Stream */}
+                {/* Stream (read-only) */}
                 <div>
                   <label className="flex items-center gap-2 text-xs md:text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     <BookOpen className="h-4 w-4" />
-                    Stream
+                    Stream (assigned)
                   </label>
-                  <select
-                    value={formData.stream_id}
-                    onChange={(e) => setFormData({ ...formData, stream_id: Number(e.target.value) })}
-                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
-                    required
-                  >
-                    <option value={0}>Select a stream</option>
-                    {streams.map((stream) => (
-                      <option key={stream.id} value={stream.id}>
-                        {stream.name.charAt(0).toUpperCase() + stream.name.slice(1)}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-2 px-4 py-2 border border-gray-200 dark:border-gray-800 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm">
+                    <span className="font-semibold">
+                      {streams.find((s) => s.id === formData.stream_id)?.name?.charAt(0).toUpperCase() +
+                        streams.find((s) => s.id === formData.stream_id)?.name?.slice(1) ||
+                        'Not assigned'}
+                    </span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">(contact admin to change)</span>
+                  </div>
                 </div>
 
                 {/* Password */}
