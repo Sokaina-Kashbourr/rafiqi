@@ -1,24 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { StatCard } from '@/components/common/StatCard'
 import { ActivityItem } from '@/components/common/ActivityItem'
-import { Skeleton } from '@/components/common'
-import {
-  BookOpen,
-  FileText,
-  Award,
-  HelpCircle,
-  Activity,
-  Bell,
-  Plus,
-} from 'lucide-react'
+import { Skeleton, Button } from '@/components/common'
+import { BookOpen, FileText, Award, HelpCircle, Plus } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { routes } from '@/constants/routes'
 import { authService } from '@/services/auth'
 import { subjectService } from '@/services/subjectService'
 import { chapterService } from '@/services/chapterService'
 import { resultService } from '@/services/resultService'
-import type { Student, Subject, Chapter } from '@/types'
 import type { Result } from '@/types/quiz.types'
 
 interface DashboardStats {
@@ -31,7 +22,6 @@ interface DashboardStats {
 export default function StudentDashboard() {
   const navigate = useNavigate()
   const [userName, setUserName] = useState<string>('Student')
-  const [loadingUser, setLoadingUser] = useState(true)
   const [stats, setStats] = useState<DashboardStats>({
     subjectsCount: 0,
     chaptersCount: 0,
@@ -40,8 +30,13 @@ export default function StudentDashboard() {
   })
   const [recentResults, setRecentResults] = useState<Result[]>([])
   const [loadingStats, setLoadingStats] = useState(true)
+  const fetchedUserRef = useRef(false)
+  const fetchedDataRef = useRef(false)
 
   useEffect(() => {
+    if (fetchedUserRef.current) return
+    fetchedUserRef.current = true
+
     const fetchUser = async () => {
       try {
         // First try to get from localStorage (from login)
@@ -49,12 +44,10 @@ export default function StudentDashboard() {
         if (storedUser) {
           const user = JSON.parse(storedUser)
           setUserName(user.name || 'Student')
-          setLoadingUser(false)
           return
         }
 
         // If not in localStorage, fetch from API
-        setLoadingUser(true)
         const user = await authService.getCurrentStudent()
         setUserName(user.name || 'Student')
         // Store in localStorage for future use
@@ -62,8 +55,6 @@ export default function StudentDashboard() {
       } catch (error) {
         console.error('Error fetching user:', error)
         // Keep default name if fetch fails
-      } finally {
-        setLoadingUser(false)
       }
     }
 
@@ -71,6 +62,9 @@ export default function StudentDashboard() {
   }, [])
 
   useEffect(() => {
+    if (fetchedDataRef.current) return
+    fetchedDataRef.current = true
+
     const fetchDashboardData = async () => {
       try {
         setLoadingStats(true)
@@ -177,13 +171,13 @@ export default function StudentDashboard() {
                   {getFormattedDate()}
                 </p>
               </div>
-              <button
+              <Button
                 onClick={() => navigate(routes.student.quizzes)}
-                className="flex items-center gap-2 px-4 py-2.5 md:px-6 md:py-3 bg-yellow-600 dark:bg-yellow-500 text-white rounded-lg font-semibold text-sm md:text-base hover:bg-yellow-700 dark:hover:bg-yellow-600 shadow-md hover:shadow-lg transition-all transform hover:scale-105"
+                leftIcon={<Plus className="h-4 w-4 md:h-5 md:w-5" />}
+                size="md"
               >
-                <Plus className="h-4 w-4 md:h-5 md:w-5" />
                 Take Quiz
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -233,9 +227,14 @@ export default function StudentDashboard() {
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                   Recent Activity
                 </h3>
-                <button className="text-sm text-rafiq-blue-600 dark:text-rafiq-blue-400 hover:text-rafiq-blue-700 dark:hover:text-rafiq-blue-300 font-medium">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-yellow-700 dark:text-yellow-400 hover:text-yellow-800 dark:hover:text-yellow-300 font-medium p-0 h-auto bg-transparent"
+                  onClick={() => navigate(`${routes.student.quizzes}#results`)}
+                >
                   View all
-                </button>
+                </Button>
               </div>
               <div className="space-y-4">
                 {loadingStats ? (
@@ -261,10 +260,10 @@ export default function StudentDashboard() {
                     const timeAgo = date ? getTimeAgo(new Date(date)) : 'Recently'
                     
                     return (
-                      <ActivityItem
+                <ActivityItem
                         key={result.id}
-                        icon={Award}
-                        title="Quiz completed"
+                  icon={Award}
+                  title="Quiz completed"
                         description={`Score: ${percentage}% (${correctAnswers}/${totalQuestions})`}
                         time={timeAgo}
                         color={percentage >= 80 ? 'green' : percentage >= 60 ? 'orange' : 'red'}
