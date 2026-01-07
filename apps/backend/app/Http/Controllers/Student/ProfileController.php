@@ -39,9 +39,11 @@ class ProfileController extends Controller
             'phone_number' => 'sometimes|nullable|string|max:20',
             'city' => 'sometimes|nullable|string|max:255',
             'school_name' => 'sometimes|nullable|string|max:255',
-            'stream_id' => 'sometimes|exists:streams,id',
             'password' => 'sometimes|nullable|min:6',
         ]);
+
+        // Prevent stream changes from the profile update
+        unset($validated['stream_id']);
 
         // Update user name if provided
         if (isset($validated['name'])) {

@@ -13,7 +13,22 @@ class ChapterController extends Controller
      */
     public function index()
     {
-        //
+        $user = auth()->user();
+
+        if (!$user->student) {
+            return response()->json(['message' => 'Student profile not found'], 404);
+        }
+
+        $student = $user->student;
+
+        // Fetch all chapters that belong to subjects in the student's stream in a single query
+        $chapters = Chapter::with('subject')
+            ->whereHas('subject', function ($query) use ($student) {
+                $query->where('stream_id', $student->stream_id);
+            })
+            ->get();
+
+        return response()->json($chapters);
     }
 
     /**

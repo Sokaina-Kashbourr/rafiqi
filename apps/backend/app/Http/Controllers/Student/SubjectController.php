@@ -20,7 +20,10 @@ class SubjectController extends Controller
         }
         
         $student = $user->student;
-        $subjects = Subject::with('stream')->where('stream_id', $student->stream_id)->get();
+        $subjects = Subject::with('stream')
+            ->where('stream_id', $student->stream_id)
+            ->withCount('chapters')
+            ->get();
         return response()->json($subjects);
     }
 
