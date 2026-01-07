@@ -24,7 +24,7 @@ class QuizController extends Controller
         $validated = $request->validate([
             'chapters'        => 'required|array|min:1',
             'chapters.*'      => 'integer|exists:chapters,id', // checks every element inside the array
-            'numOfQuestions'  => 'required|integer|min:10|max:50',
+            'numOfQuestions'  => 'required|integer|min:1|max:50',
             'level'           => 'required|string|in:medium,hard',
         ]);
 
@@ -57,15 +57,14 @@ class QuizController extends Controller
             $questions = $questions->merge($addQuestions);
         }
 
-        // Check again if we have enough questions
-        if ($questions->count() < $num) {
-            return response()->json([
-                'message' => 'Not enough questions available to generate a quiz. Minimum ' . $num . ' questions required, but only ' . $questions->count() . ' found.',
-            ], 422);
+        // Use all available questions (up to the requested number)
+        $availableCount = $questions->count();
+        $questions = $questions->shuffle()->take(min($num, $availableCount))->values();
+        
+        // Log if fewer questions are available than requested
+        if ($availableCount < $num) {
+            Log::info("Quiz generation: Requested {$num} questions, but only {$availableCount} available.");
         }
-
-        // Shuffle and take exactly the requested number
-        $questions = $questions->shuffle()->take($num)->values();
 
         // Create quiz + quizQuestions
         DB::beginTransaction();
@@ -97,13 +96,20 @@ class QuizController extends Controller
         }
 
         // Respond with generated quiz
-        return response()->json([
+        $response = [
             'message' => 'Quiz generated successfully',
             'quiz_id' => $quiz->id,
             'requested' => $num,
             'count' => $questions->count(),
             'questions' => $questions,
-        ], 200);
+        ];
+        
+        // Add warning message if fewer questions available
+        if ($questions->count() < $num) {
+            $response['warning'] = "These are all the questions we have ({$questions->count()} available).";
+        }
+        
+        return response()->json($response, 200);
     }
 
     /**
@@ -114,6 +120,64 @@ class QuizController extends Controller
         return $this->generateQuiz($request);
     }
 
+    /**
+     * Get a quiz by ID and validate ownership and status
+     */
+    public function show($id): JsonResponse
+    {
+        $studentId = auth()->user()->student->id;
+        
+        // Load quiz with questions ordered by the pivot table order
+        $quiz = Quiz::with(['questions' => function($query) {
+            $query->orderByPivot('order', 'asc');
+        }])->where('id', $id)
+            ->where('student_id', $studentId)
+            ->first();
+
+        if (!$quiz) {
+            return response()->json([
+                'message' => 'Quiz not found or you do not have permission to access it.'
+            ], 404);
+        }
+
+        // Check if quiz is already submitted
+        if ($quiz->status === 'submitted') {
+            return response()->json([
+                'message' => 'This quiz has already been submitted and cannot be accessed.',
+                'quiz_id' => $quiz->id,
+                'status' => $quiz->status
+            ], 403);
+        }
+
+        // Get questions with their options - ensure we have questions
+        if ($quiz->questions->isEmpty()) {
+            return response()->json([
+                'message' => 'Quiz questions not found. Please create a new quiz.',
+                'quiz_id' => $quiz->id,
+            ], 404);
+        }
+
+        $questions = $quiz->questions->map(function($question) {
+            return [
+                'id' => $question->id,
+                'question_text' => $question->question_text,
+                'question_type' => $question->question_type,
+                'level' => $question->level,
+                'options' => $question->options,
+                'correct_option' => $question->correct_option, // Include for reference
+            ];
+        });
+
+        return response()->json([
+            'quiz_id' => $quiz->id,
+            'status' => $quiz->status,
+            'created_at' => $quiz->created_at,
+            'questions' => $questions,
+            'requested' => $quiz->num_of_questions,
+            'count' => $questions->count(),
+        ]);
+    }
+
     public function submit(Request $request, $quiz)
     {
         // Find quiz by ID and verify it belongs to the authenticated student
@@ -121,6 +185,13 @@ class QuizController extends Controller
         $quiz = Quiz::where('id', $quiz)
             ->where('student_id', $studentId)
             ->firstOrFail();
+
+        // Check if quiz is already submitted
+        if ($quiz->status === 'submitted') {
+            return response()->json([
+                'message' => 'This quiz has already been submitted and cannot be submitted again.'
+            ], 403);
+        }
 
         $answers = $request->validate([
             'answers' => 'required|array',
