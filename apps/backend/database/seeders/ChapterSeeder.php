@@ -131,15 +131,130 @@ class ChapterSeeder extends Seeder
             ],
         ];
 
-        // Literature subjects chapters (minimal examples)
-        $historyChapters = [
-            [
-                'title' => 'World War II',
-                'description' => 'Major events and consequences of the second world war',
-                'order' => 1,
-                'subject_id' => $history->id,
-            ],
-        ];
+        // Literature subjects chapters
+        // Arabic chapters
+        $arabicChapters = [];
+        if ($arabic) {
+            $arabicChapters = [
+                [
+                    'title' => 'Arabic Grammar Basics',
+                    'description' => 'Introduction to Arabic grammar, sentence structure, and basic rules',
+                    'order' => 1,
+                    'subject_id' => $arabic->id,
+                ],
+                [
+                    'title' => 'Classical Arabic Literature',
+                    'description' => 'Study of classical Arabic poetry and prose from the golden age',
+                    'order' => 2,
+                    'subject_id' => $arabic->id,
+                ],
+                [
+                    'title' => 'Modern Arabic Literature',
+                    'description' => 'Contemporary Arabic novels, short stories, and literary movements',
+                    'order' => 3,
+                    'subject_id' => $arabic->id,
+                ],
+                [
+                    'title' => 'Arabic Rhetoric',
+                    'description' => 'Figures of speech, literary devices, and rhetorical analysis',
+                    'order' => 4,
+                    'subject_id' => $arabic->id,
+                ],
+            ];
+        }
+
+        // English chapters
+        $englishChapters = [];
+        if ($english) {
+            $englishChapters = [
+                [
+                    'title' => 'English Grammar Fundamentals',
+                    'description' => 'Parts of speech, sentence structure, and grammatical rules',
+                    'order' => 1,
+                    'subject_id' => $english->id,
+                ],
+                [
+                    'title' => 'Shakespearean Literature',
+                    'description' => 'Study of Shakespeare\'s plays, sonnets, and literary techniques',
+                    'order' => 2,
+                    'subject_id' => $english->id,
+                ],
+                [
+                    'title' => 'Modern English Literature',
+                    'description' => '20th and 21st century English novels, poetry, and drama',
+                    'order' => 3,
+                    'subject_id' => $english->id,
+                ],
+                [
+                    'title' => 'Literary Analysis',
+                    'description' => 'Critical reading, analysis techniques, and essay writing',
+                    'order' => 4,
+                    'subject_id' => $english->id,
+                ],
+            ];
+        }
+
+        // History chapters
+        $historyChapters = [];
+        if ($history) {
+            $historyChapters = [
+                [
+                    'title' => 'World War II',
+                    'description' => 'Major events and consequences of the second world war',
+                    'order' => 1,
+                    'subject_id' => $history->id,
+                ],
+                [
+                    'title' => 'Ancient Civilizations',
+                    'description' => 'Mesopotamia, Egypt, Greece, and Rome',
+                    'order' => 2,
+                    'subject_id' => $history->id,
+                ],
+                [
+                    'title' => 'Islamic History',
+                    'description' => 'The rise of Islam, caliphates, and Islamic empires',
+                    'order' => 3,
+                    'subject_id' => $history->id,
+                ],
+                [
+                    'title' => 'Modern Middle East',
+                    'description' => '20th century Middle Eastern history and contemporary issues',
+                    'order' => 4,
+                    'subject_id' => $history->id,
+                ],
+            ];
+        }
+
+        // Geography chapters
+        $geographyChapters = [];
+        if ($geography) {
+            $geographyChapters = [
+                [
+                    'title' => 'Physical Geography',
+                    'description' => 'Landforms, climate, and natural processes',
+                    'order' => 1,
+                    'subject_id' => $geography->id,
+                ],
+                [
+                    'title' => 'Human Geography',
+                    'description' => 'Population, settlements, and cultural geography',
+                    'order' => 2,
+                    'subject_id' => $geography->id,
+                ],
+                [
+                    'title' => 'Middle East Geography',
+                    'description' => 'Physical and political geography of the Middle East region',
+                    'order' => 3,
+                    'subject_id' => $geography->id,
+                ],
+                [
+                    'title' => 'Economic Geography',
+                    'description' => 'Resources, trade, and economic development',
+                    'order' => 4,
+                    'subject_id' => $geography->id,
+                ],
+            ];
+        }
 
         // Seed all chapters
         $allChapters = array_merge(
@@ -147,7 +262,10 @@ class ChapterSeeder extends Seeder
             $physicsChapters,
             $chemistryChapters,
             $biologyChapters,
-            $historyChapters
+            $arabicChapters,
+            $englishChapters,
+            $historyChapters,
+            $geographyChapters
         );
 
         foreach ($allChapters as $chapter) {

@@ -20,8 +20,10 @@ class UserSeeder extends Seeder
     {
         // Get science stream
         $scienceStream = Stream::where('name', 'science')->first();
+        // Get literature stream
+        $literatureStream = Stream::where('name', 'literature')->first();
 
-        if (!$scienceStream) {
+        if (!$scienceStream || !$literatureStream) {
             $this->command->error('Streams must be seeded first. Run StreamSeeder.');
             return;
         }
@@ -58,6 +60,30 @@ class UserSeeder extends Seeder
                 'school_name' => 'Al-Fateh High School',
                 'phone_number' => '0912345678',
                 'stream_id' => $scienceStream->id,
+            ]
+        );
+
+        // Create a literature stream student user
+        $literatureUser = User::updateOrCreate(
+            ['username' => 'student_lit'],
+            [
+                'name' => 'Layla Literature',
+                'role' => 'student',
+                'password' => Hash::make('password'),
+                'status' => 'approve',
+            ]
+        );
+
+        // Create student profile for the literature student
+        Student::updateOrCreate(
+            ['email' => 'layla.literature@example.com'],
+            [
+                'user_id' => $literatureUser->id,
+                'email' => 'layla.literature@example.com',
+                'city' => 'Tripoli',
+                'school_name' => 'Al-Adab High School',
+                'phone_number' => '0922222222',
+                'stream_id' => $literatureStream->id,
             ]
         );
 
