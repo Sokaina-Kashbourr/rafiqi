@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { StatCard } from '@/components/common/StatCard'
 import { ActivityItem } from '@/components/common/ActivityItem'
+import { Skeleton } from '@/components/common'
 import {
   BookOpen,
   FileText,
@@ -238,7 +239,17 @@ export default function StudentDashboard() {
               </div>
               <div className="space-y-4">
                 {loadingStats ? (
-                  <p className="text-gray-500 dark:text-gray-400 text-center py-4">Loading activity...</p>
+                  <div className="space-y-4">
+                    {Array.from({ length: 3 }).map((_, index) => (
+                      <div key={index} className="flex items-center gap-4">
+                        <Skeleton variant="circle" width="40px" height="40px" />
+                        <div className="flex-1 space-y-2">
+                          <Skeleton variant="text" width="60%" height="20px" />
+                          <Skeleton variant="text" width="40%" height="16px" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 ) : recentResults.length === 0 ? (
                   <p className="text-gray-500 dark:text-gray-400 text-center py-4">No recent activity</p>
                 ) : (

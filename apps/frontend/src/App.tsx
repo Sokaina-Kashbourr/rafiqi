@@ -17,9 +17,9 @@ import StudentQuizzes from './pages/student/Quizzes'
 const StudentResults = () => <DashboardLayout userRole="student">Results Page</DashboardLayout>
 import StudentResultDetail from './pages/student/ResultDetail'
 import StudentCenters from './pages/student/Centers'
-import StudentCenterDetail from './pages/student/CenterDetail'
 import StudentCourses from './pages/student/Courses'
 import StudentCourseDetail from './pages/student/CourseDetail'
+import NotFound from './pages/NotFound'
 
 // Admin Pages
 import AdminDashboard from './pages/admin/Dashboard'
@@ -62,7 +62,6 @@ function App() {
         <Route path="/student/results/:id" element={<StudentResultDetail />} />
         <Route path="/student/results" element={<StudentResults />} />
         <Route path="/student/centers" element={<StudentCenters />} />
-        <Route path="/student/centers/:id" element={<StudentCenterDetail />} />
         <Route path="/student/courses" element={<StudentCourses />} />
         <Route path="/student/courses/:id" element={<StudentCourseDetail />} />
 
@@ -83,8 +82,8 @@ function App() {
         {/* Legacy dashboard route for backward compatibility */}
         <Route path="/dashboard" element={<Navigate to={`/${defaultRole}/dashboard`} replace />} />
 
-        {/* 404 */}
-        <Route path="*" element={<div>404 - Page Not Found</div>} />
+        {/* 404 - Not Found Page */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   )
