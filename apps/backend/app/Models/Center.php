@@ -23,7 +23,7 @@ class Center extends Model
     // Define relationship with Course model
     public function courses()
     {
-        return $this->hasMany(Course::class);
+        return $this->belongsToMany(Course::class);
     }
 
     // Define many-to-many relationship with Subject model through Course
