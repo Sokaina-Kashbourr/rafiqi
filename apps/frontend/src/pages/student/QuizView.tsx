@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
+import { Button } from '@/components/common'
+import NotFound from '@/pages/NotFound'
 import QuizTimer from '@/components/quizzes/QuizTimer'
 import QuizQuestion from '@/components/quizzes/QuizQuestion'
 import QuizResultsModal from '@/components/quizzes/QuizResultsModal'
@@ -8,7 +10,7 @@ import { useQuizzes } from '@/hooks/useQuizzes'
 import { quizService } from '@/services/quizService'
 import type { Question, QuizAnswer, Result } from '@/types'
 import { routes } from '@/constants/routes'
-import { ChevronLeft, ChevronRight, CheckCircle, AlertTriangle } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react'
 
 export default function QuizView() {
   const { id } = useParams<{ id: string }>()
@@ -25,6 +27,7 @@ export default function QuizView() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showResultsModal, setShowResultsModal] = useState(false)
   const [quizResult, setQuizResult] = useState<Result | null>(null)
+  const [quizCreatedAt, setQuizCreatedAt] = useState<string | null>(null)
 
   // Quiz duration in minutes (default 60 minutes)
   const QUIZ_DURATION = 60
@@ -39,16 +42,100 @@ export default function QuizView() {
 
       try {
         setLoading(true)
-        // Since we generate quiz and get questions immediately, we need to store them
-        // For now, we'll fetch the quiz data from the response
-        // In a real app, you might want to store quiz data in state management or localStorage
+        
+        // Always fetch from backend API first (primary source of truth)
+        try {
+          const quizResponse = await quizService.getQuizById(quizId)
+          
+          // Check if quiz is already submitted
+          if (quizResponse.status === 'submitted') {
+            setError('This quiz has already been submitted. You cannot access it anymore.')
+            setTimeout(() => {
+              navigate(routes.student.quizzes)
+            }, 10000)
+            return
+          }
+
+          // Quiz is valid and in progress, use questions from API
+          if (quizResponse.questions && quizResponse.questions.length > 0) {
+            setQuestions(quizResponse.questions)
+            // Store created_at for timer calculation
+            if (quizResponse.created_at) {
+              setQuizCreatedAt(quizResponse.created_at)
+            }
+            
+            // Check if quiz time has already expired
+            if (quizResponse.created_at) {
+              const createdAt = new Date(quizResponse.created_at).getTime()
+              const now = Date.now()
+              const elapsed = (now - createdAt) / 1000 / 60 // elapsed minutes
+              
+              if (elapsed >= QUIZ_DURATION) {
+                // Time has expired, auto-submit
+                setTimeUp(true)
+                setError('Quiz time has expired. Auto-submitting...')
+                // Auto-submit will be handled by useEffect
+                return
+              }
+            }
+            
+            // Update sessionStorage as cache (optional, for offline support)
+            sessionStorage.setItem(
+              `quiz_${quizId}`,
+              JSON.stringify({
+                questions: quizResponse.questions,
+                quiz_id: quizResponse.quiz_id,
+                requested: quizResponse.requested,
+                count: quizResponse.count,
+                created_at: quizResponse.created_at,
+              })
+            )
+          } else {
+            // No questions found in database
+            setError('Quiz questions not found. Please create a new quiz.')
+            setTimeout(() => {
+              navigate(routes.student.quizzes)
+            }, 10000)
+            return
+          }
+        } catch (apiError: any) {
+          // Handle API errors (404, 403, etc.)
+          if (apiError.response?.status === 404) {
+            setError('not_found') // Use special flag for not found
+            setLoading(false) // Stop loading immediately
+            setTimeout(() => {
+              navigate(routes.student.quizzes)
+            }, 10000)
+            return
+          } else if (apiError.response?.status === 403) {
+            const errorMessage = apiError.response?.data?.message || 'This quiz has already been submitted.'
+            setError(errorMessage.includes('submitted') ? errorMessage : 'unauthorized') // Use special flag for unauthorized
+            setLoading(false) // Stop loading immediately
+            setTimeout(() => {
+              navigate(routes.student.quizzes)
+            }, 10000)
+            return
+          } else {
+            // Network error or other issues - try sessionStorage as last resort
+            console.warn('API call failed, trying sessionStorage fallback:', apiError)
         const quizData = sessionStorage.getItem(`quiz_${quizId}`)
         if (quizData) {
+              try {
           const parsed = JSON.parse(quizData)
-          setQuestions(parsed.questions || [])
+                if (parsed.questions && parsed.questions.length > 0) {
+                  setQuestions(parsed.questions)
+                  // Show warning that we're using cached data
+                  console.warn('Using cached quiz data from sessionStorage')
+                } else {
+                  setError('Failed to load quiz. Please try again or create a new quiz.')
+                }
+              } catch (parseError) {
+                setError('Failed to load quiz. Please try again or create a new quiz.')
+              }
         } else {
-          // If quiz data is not in session storage, redirect to create
-          navigate(routes.student.quizCreate)
+              setError('Failed to load quiz. Please check your connection and try again.')
+            }
+          }
         }
       } catch (err: any) {
         console.error('Error fetching quiz:', err)
@@ -87,6 +174,40 @@ export default function QuizView() {
     setTimeUp(true)
     handleSubmit(true)
   }
+
+  // Auto-submit when time expires
+  useEffect(() => {
+    if (timeUp && !isSubmitting && !showResultsModal && questions.length > 0) {
+      const autoSubmit = async () => {
+        await handleSubmit(true)
+      }
+      autoSubmit()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timeUp, isSubmitting, showResultsModal, questions.length])
+
+  // Periodic check for expiration (every 10 seconds)
+  useEffect(() => {
+    if (!quizCreatedAt || questions.length === 0 || timeUp || isSubmitting) return
+
+    const checkExpiration = () => {
+      const createdAt = new Date(quizCreatedAt).getTime()
+      const now = Date.now()
+      const elapsed = (now - createdAt) / 1000 / 60 // elapsed minutes
+      
+      if (elapsed >= QUIZ_DURATION && !timeUp) {
+        setTimeUp(true)
+      }
+    }
+
+    // Check immediately
+    checkExpiration()
+
+    // Check every 10 seconds
+    const interval = setInterval(checkExpiration, 10000)
+
+    return () => clearInterval(interval)
+  }, [quizCreatedAt, questions.length, timeUp, isSubmitting, QUIZ_DURATION])
 
   const handleSubmit = async (autoSubmit = false) => {
     if (isSubmitting || submitting) return
@@ -168,27 +289,45 @@ export default function QuizView() {
   if (loading) {
     return (
       <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="flex items-center justify-center h-64">
-          <p className="text-gray-500 dark:text-gray-400">Loading quiz...</p>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="animate-spin rounded-full border-4 border-gray-300 border-t-yellow-600 h-12 w-12"></div>
         </div>
       </DashboardLayout>
     )
   }
 
   if (error || questions.length === 0) {
+    const isNotFound = error === 'not_found' || error?.includes('not found')
+    const isUnauthorized = error === 'unauthorized' || error?.includes('already been submitted')
+    
+    // Determine title and message based on error type
+    let title = 'Quiz Not Found'
+    let message = 'The quiz you are looking for does not exist.'
+    
+    if (isUnauthorized) {
+      if (error?.includes('already been submitted')) {
+        title = 'Quiz Already Submitted'
+        message = 'This quiz has already been completed and cannot be accessed anymore.'
+      } else {
+        title = 'Access Denied'
+        message = 'You do not have permission to access this quiz.'
+      }
+    } else if (isNotFound) {
+      title = 'Quiz Not Found'
+      message = 'The quiz you are looking for does not exist or has been removed.'
+    } else if (error) {
+      title = 'Error Loading Quiz'
+      message = error
+    }
+    
     return (
-      <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="text-center py-12">
-          <AlertTriangle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-          <p className="text-gray-500 dark:text-gray-400 text-lg">{error || 'Quiz not found'}</p>
-          <button
-            onClick={() => navigate(routes.student.quizCreate)}
-            className="mt-4 px-6 py-2 bg-rafiq-blue-600 text-white rounded-lg hover:bg-rafiq-blue-700 transition-colors"
-          >
-            Create New Quiz
-          </button>
-        </div>
-      </DashboardLayout>
+      <NotFound
+        title={title}
+        message={message}
+        backTo={routes.student.quizzes}
+        backLabel="Back to Quizzes"
+        useUnauthorizedAnimation={isUnauthorized}
+      />
     )
   }
 
@@ -214,14 +353,18 @@ export default function QuizView() {
               <span>{answeredCount} answered</span>
             </div>
           </div>
-          <QuizTimer duration={QUIZ_DURATION} onTimeUp={handleTimeUp} />
+          <QuizTimer 
+            duration={QUIZ_DURATION} 
+            startTime={quizCreatedAt}
+            onTimeUp={handleTimeUp} 
+          />
         </div>
 
         {/* Progress Bar */}
         <div className="mb-6">
           <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
             <div
-              className="bg-rafiq-blue-600 h-2 rounded-full transition-all duration-300"
+              className="bg-yellow-600 dark:bg-yellow-500 h-2 rounded-full transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -239,10 +382,10 @@ export default function QuizView() {
                   onClick={() => handleQuestionNav(index)}
                   className={`w-10 h-10 rounded-lg text-sm font-medium transition-all ${
                     isCurrent
-                      ? 'bg-rafiq-blue-600 text-white ring-2 ring-rafiq-blue-300'
+                      ? 'bg-yellow-600 dark:bg-yellow-500 text-white ring-2 ring-yellow-300 dark:ring-yellow-400'
                       : isAnswered
                         ? 'bg-green-500 text-white hover:bg-green-600'
-                        : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:border-rafiq-blue-400'
+                        : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-300 dark:border-gray-600 hover:border-yellow-400'
                   }`}
                 >
                   {index + 1}
@@ -274,59 +417,52 @@ export default function QuizView() {
 
         {/* Navigation Buttons */}
         <div className="flex items-center justify-between gap-4">
-          <button
+          <Button
             onClick={handlePrevious}
             disabled={currentQuestionIndex === 0}
-            className="flex items-center gap-2 px-6 py-3 border border-gray-300 dark:border-gray-700 rounded-lg font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            variant="outline"
+            leftIcon={<ChevronLeft className="h-5 w-5" />}
+            className="font-medium"
           >
-            <ChevronLeft className="h-5 w-5" />
             Previous
-          </button>
+          </Button>
 
           <div className="flex gap-4">
             {currentQuestionIndex < questions.length - 1 ? (
-              <button
+              <Button
                 onClick={handleNext}
-                className="flex items-center gap-2 px-6 py-3 bg-rafiq-blue-600 dark:bg-rafiq-blue-500 text-white rounded-lg font-medium hover:bg-rafiq-blue-700 dark:hover:bg-rafiq-blue-600 transition-colors"
+                rightIcon={<ChevronRight className="h-5 w-5" />}
+                className="font-medium"
               >
                 Next
-                <ChevronRight className="h-5 w-5" />
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
                 onClick={() => handleSubmit(false)}
                 disabled={isSubmitting || submitting || timeUp}
-                className="flex items-center gap-2 px-6 py-3 bg-green-600 dark:bg-green-500 text-white rounded-lg font-medium hover:bg-green-700 dark:hover:bg-green-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                variant="success"
+                leftIcon={<CheckCircle className="h-5 w-5" />}
+                isLoading={isSubmitting || submitting}
+                className="font-medium"
               >
-                {isSubmitting || submitting ? (
-                  'Submitting...'
-                ) : (
-                  <>
-                    <CheckCircle className="h-5 w-5" />
                     Submit Quiz
-                  </>
-                )}
-              </button>
+              </Button>
             )}
           </div>
         </div>
 
         {/* Submit Button (Always visible at bottom) */}
         <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-800">
-          <button
+          <Button
             onClick={() => handleSubmit(false)}
             disabled={isSubmitting || submitting || timeUp}
-            className="w-full px-6 py-3 bg-green-600 dark:bg-green-500 text-white rounded-lg font-medium hover:bg-green-700 dark:hover:bg-green-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            variant="success"
+            leftIcon={<CheckCircle className="h-5 w-5" />}
+            isLoading={isSubmitting || submitting}
+            className="w-full font-medium"
           >
-            {isSubmitting || submitting ? (
-              'Submitting Quiz...'
-            ) : (
-              <>
-                <CheckCircle className="h-5 w-5 inline-block mr-2" />
-                Submit Quiz Now
-              </>
-            )}
-          </button>
+            {isSubmitting || submitting ? 'Submitting Quiz...' : 'Submit Quiz Now'}
+          </Button>
         </div>
       </div>
 
@@ -337,7 +473,7 @@ export default function QuizView() {
           onClose={() => {
             setShowResultsModal(false)
             // Navigate back to quizzes page after closing
-            navigate(routes.student.quizCreate)
+            navigate(routes.student.quizzes)
           }}
           result={quizResult}
           quizId={quizId || undefined}
