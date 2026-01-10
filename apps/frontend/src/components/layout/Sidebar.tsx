@@ -59,9 +59,8 @@ interface SidebarProps {
         { icon: BookOpen, title: 'Subjects', path: '/admin/subjects' },
         { icon: FileText, title: 'Chapters', path: '/admin/chapters' },
         { icon: HelpCircle, title: 'Questions', path: '/admin/questions' },
-        { icon: Users, title: 'Students', path: '/admin/students', notifications: 12 },
-        { icon: Building2, title: 'Centers', path: '/admin/centers', notifications: 3 },
-        { icon: BarChart3, title: 'Statistics', path: '/admin/statistics' },
+        { icon: Users, title: 'Students', path: '/admin/students' },
+        { icon: Building2, title: 'Centers', path: '/admin/centers' },
       ]
 
     case 'center':
@@ -125,7 +124,7 @@ export const Sidebar = ({
 
   return (
     <nav
-      className={`fixed md:sticky top-0 h-screen shrink-0 border-r transition-all duration-300 ease-in-out z-50 ${
+      className={`fixed md:sticky top-0 h-screen shrink-0 border-r transition-all duration-300 ease-in-out z-50 flex flex-col ${
         isExpanded ? 'w-64' : 'w-16'
       } ${
         isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
@@ -133,7 +132,7 @@ export const Sidebar = ({
     >
       <SidebarTitle open={isExpanded} userName={userName} userPlan={userPlan} />
 
-      <div className="space-y-1 mb-8">
+      <div className="space-y-1 mb-8 flex-1 overflow-y-auto">
         {menuItems.map((item) => (
           <div key={item.title} onClick={handleItemClick}>
             <SidebarOption
@@ -149,8 +148,9 @@ export const Sidebar = ({
         ))}
       </div>
 
-      {/* Logout Button */}
-      <div className="pt-4 border-t border-gray-200 dark:border-gray-800 mt-auto">
+      {/* Bottom Section: Logout and Toggle */}
+      <div className="mt-auto space-y-2 pt-4 border-t border-gray-200 dark:border-gray-800">
+        {/* Logout Button */}
         <button
           onClick={handleLogout}
           className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors ${
@@ -160,11 +160,11 @@ export const Sidebar = ({
           <LogOut className="h-5 w-5 shrink-0" />
           {isExpanded && <span className="text-sm font-medium">Logout</span>}
         </button>
-      </div>
 
-      {/* Hide toggle on mobile */}
-      <div className="hidden md:block mt-4">
-        <SidebarToggle open={open} setOpen={setOpen} />
+        {/* Hide toggle on desktop */}
+        <div className="hidden md:block">
+          <SidebarToggle open={open} setOpen={setOpen} />
+        </div>
       </div>
     </nav>
   )

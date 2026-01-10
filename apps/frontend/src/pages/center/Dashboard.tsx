@@ -1,176 +1,165 @@
+import { useState, useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
-import { StatCard } from '@/components/common/StatCard'
-import { ActivityItem } from '@/components/common/ActivityItem'
+import { Skeleton } from '@/components/common'
 import {
   GraduationCap,
   Users,
-  DollarSign,
-  BarChart3,
-  Activity,
-  Bell,
+  Eye,
   BookOpen,
 } from 'lucide-react'
+import { centerCourseService } from '@/services/centerCourseService'
+
+interface DashboardStats {
+  totalCourses: number
+  centerViews: number
+  courseViews: number
+}
 
 export default function CenterDashboard() {
+  const [userName, setUserName] = useState<string>('Center')
+  const [stats, setStats] = useState<DashboardStats>({
+    totalCourses: 0,
+    centerViews: 0,
+    courseViews: 0,
+  })
+  const [loading, setLoading] = useState(true)
+  const fetchedUserRef = useRef(false)
+  const fetchedStatsRef = useRef(false)
+
+  useEffect(() => {
+    if (fetchedUserRef.current) return
+    fetchedUserRef.current = true
+
+    const fetchUser = async () => {
+      try {
+        const storedUser = localStorage.getItem('user')
+        if (storedUser) {
+          const user = JSON.parse(storedUser)
+          setUserName(user.name || 'Center')
+        }
+      } catch (error) {
+        console.error('Error fetching user:', error)
+      }
+    }
+
+    fetchUser()
+  }, [])
+
+  useEffect(() => {
+    if (fetchedStatsRef.current) return
+    fetchedStatsRef.current = true
+
+    const fetchStats = async () => {
+      try {
+        setLoading(true)
+        // Fetch real course count
+        const courses = await centerCourseService.getAllCourses()
+        
+        // Set stats with real course count and placeholder view counts
+        setStats({
+          totalCourses: courses.length,
+          centerViews: 1245, // Placeholder - students who viewed the center
+          courseViews: 3420, // Placeholder - total course views
+        })
+      } catch (error) {
+        console.error('Error fetching courses:', error)
+        // Use placeholder data on error
+        setStats({
+          totalCourses: 0,
+          centerViews: 1245,
+          courseViews: 3420,
+        })
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchStats()
+  }, [])
+
+  const statCards = [
+    {
+      title: 'Total Courses',
+      value: stats.totalCourses,
+      icon: GraduationCap,
+      color: 'text-rafiq-blue-600 dark:text-rafiq-blue-400',
+      bgColor: 'bg-rafiq-blue-50 dark:bg-rafiq-blue-900/20',
+      description: 'Active courses',
+    },
+    {
+      title: 'Center Views',
+      value: stats.centerViews.toLocaleString(),
+      icon: Eye,
+      color: 'text-rafiq-green-600 dark:text-rafiq-green-400',
+      bgColor: 'bg-rafiq-green-50 dark:bg-rafiq-green-900/20',
+      description: 'Students viewed your center',
+    },
+    {
+      title: 'Course Views',
+      value: stats.courseViews.toLocaleString(),
+      icon: BookOpen,
+      color: 'text-rafiq-yellow-600 dark:text-rafiq-yellow-400',
+      bgColor: 'bg-rafiq-yellow-50 dark:bg-rafiq-yellow-900/20',
+      description: 'Total course views',
+    },
+  ]
+
+  if (loading) {
+    return (
+      <DashboardLayout userRole="center" userName={userName} userPlan="Center Plan">
+        <div className="w-full space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} variant="card" width="100%" height="150px" />
+            ))}
+          </div>
+        </div>
+      </DashboardLayout>
+    )
+  }
+
   return (
-    <DashboardLayout userRole="center" userName="Center Name Here" userPlan="Center Plan">
-      <div>
+    <DashboardLayout userRole="center" userName={userName} userPlan="Center Plan">
+      <div className="w-full space-y-6">
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <StatCard
-            icon={GraduationCap}
-            title="Active Courses"
-            value="12"
-            change="+2 new this month"
-            iconBgColor="bg-rafiq-blue-50 dark:bg-rafiq-blue-900/20"
-            iconColor="text-rafiq-blue-600 dark:text-rafiq-blue-400"
-          />
-          <StatCard
-            icon={Users}
-            title="Enrolled Students"
-            value="456"
-            change="+15% from last month"
-            iconBgColor="bg-rafiq-green-50 dark:bg-rafiq-green-900/20"
-            iconColor="text-rafiq-green-600 dark:text-rafiq-green-400"
-          />
-          <StatCard
-            icon={DollarSign}
-            title="Revenue"
-            value="$12,450"
-            change="+8% this month"
-            iconBgColor="bg-rafiq-yellow-50 dark:bg-rafiq-yellow-900/20"
-            iconColor="text-rafiq-yellow-600 dark:text-rafiq-yellow-400"
-          />
-          <StatCard
-            icon={BarChart3}
-            title="Completion Rate"
-            value="78%"
-            change="+5% improvement"
-            iconBgColor="bg-rafiq-orange-50 dark:bg-rafiq-orange-900/20"
-            iconColor="text-rafiq-orange-600 dark:text-rafiq-orange-400"
-          />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {statCards.map((stat, index) => (
+            <motion.div
+              key={stat.title}
+              className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm"
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+            >
+              <div className="flex items-center gap-4">
+                <div className={`p-3 rounded-lg ${stat.bgColor}`}>
+                  <stat.icon className={`h-6 w-6 ${stat.color}`} />
+                </div>
+                <div className="flex-1">
+                  <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                    {stat.value}
+                  </p>
+                  <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                    {stat.title}
+                  </p>
+                  <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                    {stat.description}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          ))}
         </div>
 
-        {/* Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Recent Activity */}
-          <div className="lg:col-span-2">
-            <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                  Recent Activity
-                </h3>
-                <button className="text-sm text-rafiq-blue-600 dark:text-rafiq-blue-400 hover:text-rafiq-blue-700 dark:hover:text-rafiq-blue-300 font-medium">
-                  View all
-                </button>
-              </div>
-              <div className="space-y-4">
-                <ActivityItem
-                  icon={Users}
-                  title="New enrollment"
-                  description="5 students enrolled in Mathematics course"
-                  time="2 min ago"
-                  color="green"
-                />
-                <ActivityItem
-                  icon={GraduationCap}
-                  title="Course created"
-                  description="Physics Advanced course published"
-                  time="5 min ago"
-                  color="blue"
-                />
-                <ActivityItem
-                  icon={BookOpen}
-                  title="Course updated"
-                  description="Chemistry curriculum revised"
-                  time="10 min ago"
-                  color="purple"
-                />
-                <ActivityItem
-                  icon={Activity}
-                  title="Progress milestone"
-                  description="100 students completed courses"
-                  time="1 hour ago"
-                  color="orange"
-                />
-                <ActivityItem
-                  icon={Bell}
-                  title="New notification"
-                  description="Monthly report available"
-                  time="2 hours ago"
-                  color="red"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Quick Stats */}
-          <div className="space-y-6">
-            <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
-                Course Performance
-              </h3>
-              <div className="space-y-4">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                    Enrollment Rate
-                  </span>
-                  <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                    85%
-                  </span>
-                </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div
-                    className="bg-rafiq-blue-500 h-2 rounded-full"
-                    style={{ width: '85%' }}
-                  ></div>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                    Completion Rate
-                  </span>
-                  <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                    78%
-                  </span>
-                </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div
-                    className="bg-rafiq-green-500 h-2 rounded-full"
-                    style={{ width: '78%' }}
-                  ></div>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600 dark:text-gray-400">
-                    Student Satisfaction
-                  </span>
-                  <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                    92%
-                  </span>
-                </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                  <div
-                    className="bg-rafiq-yellow-500 h-2 rounded-full"
-                    style={{ width: '92%' }}
-                  ></div>
-                </div>
-              </div>
-            </div>
-            <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
-                Top Courses
-              </h3>
-              <div className="space-y-3">
-                {['Mathematics', 'Physics', 'Chemistry', 'Biology'].map((course, i) => (
-                  <div key={i} className="flex items-center justify-between py-2">
-                    <span className="text-sm text-gray-600 dark:text-gray-400">{course}</span>
-                    <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                      {Math.floor(Math.random() * 50 + 50)} students
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+        {/* Quick Info */}
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">
+            Overview
+          </h3>
+          <p className="text-gray-600 dark:text-gray-400">
+            Manage your courses and track student engagement. Create new courses, update existing ones, and monitor how many students are viewing your center and courses.
+          </p>
         </div>
       </div>
     </DashboardLayout>
