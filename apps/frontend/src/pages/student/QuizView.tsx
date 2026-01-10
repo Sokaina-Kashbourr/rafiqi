@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Button } from '@/components/common'
@@ -28,18 +28,23 @@ export default function QuizView() {
   const [showResultsModal, setShowResultsModal] = useState(false)
   const [quizResult, setQuizResult] = useState<Result | null>(null)
   const [quizCreatedAt, setQuizCreatedAt] = useState<string | null>(null)
+  const lastFetchedIdRef = useRef<number | null>(null)
 
   // Quiz duration in minutes (default 60 minutes)
   const QUIZ_DURATION = 60
 
   useEffect(() => {
-    const fetchQuiz = async () => {
-      if (!quizId) {
-        setError('Invalid quiz ID')
-        setLoading(false)
-        return
-      }
+    if (!quizId) {
+      setError('Invalid quiz ID')
+      setLoading(false)
+      return
+    }
 
+    // Only fetch if ID changed
+    if (lastFetchedIdRef.current === quizId) return
+    lastFetchedIdRef.current = quizId
+
+    const fetchQuiz = async () => {
       try {
         setLoading(true)
         
@@ -146,7 +151,8 @@ export default function QuizView() {
     }
 
     fetchQuiz()
-  }, [quizId, navigate])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quizId])
 
   const handleAnswerSelect = (answer: string) => {
     const currentQuestion = questions[currentQuestionIndex]

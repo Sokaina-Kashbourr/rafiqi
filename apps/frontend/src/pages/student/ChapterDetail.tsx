@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
@@ -20,14 +20,19 @@ export default function StudentChapterDetail() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const lastFetchedIdRef = useRef<number | null>(null)
 
   useEffect(() => {
-    const fetchChapter = async () => {
-      if (!chapterId) {
-        setLoading(false)
-        return
-      }
+    if (!chapterId) {
+      setLoading(false)
+      return
+    }
 
+    // Only fetch if ID changed
+    if (lastFetchedIdRef.current === chapterId) return
+    lastFetchedIdRef.current = chapterId
+
+    const fetchChapter = async () => {
       try {
         setLoading(true)
         setError(null)
@@ -50,6 +55,7 @@ export default function StudentChapterDetail() {
     }
 
     fetchChapter()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapterId])
 
   if (loading) {

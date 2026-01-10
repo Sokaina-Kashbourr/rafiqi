@@ -1,15 +1,17 @@
 import { useEffect, useState, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
-import { Skeleton } from '@/components/common'
+import { Skeleton, Button } from '@/components/common'
 import ChapterList from '@/components/chapters/ChapterList'
 import { subjectService } from '@/services/subjectService'
 import { chapterService } from '@/services/chapterService'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, RefreshCw } from 'lucide-react'
 import type { Subject, Chapter } from '@/types'
 
 export default function StudentChapters() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const subjectIdParam = searchParams.get('subjectId')
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [chapters, setChapters] = useState<(Chapter & { description?: string })[]>([])
   const [loading, setLoading] = useState(true)
@@ -17,25 +19,35 @@ export default function StudentChapters() {
   const hasFetchedRef = useRef(false)
 
   useEffect(() => {
-    // One-time guard to prevent duplicate API calls
     if (hasFetchedRef.current) return
     hasFetchedRef.current = true
 
+    // Always fetch fresh data when component mounts
     const fetchData = async () => {
       try {
         setLoading(true)
-        // Fetch subjects and chapters in parallel
+        setError(null)
+        // Clear cache to ensure fresh data
+        subjectService.clearCache()
+        chapterService.clearCache()
+        // Fetch subjects and chapters in parallel with force refresh
         const [subjectsData, chaptersData] = await Promise.all([
-          subjectService.getAllSubjects(),
-          chapterService.getAllChapters(),
+          subjectService.getAllSubjects(true), // Force refresh
+          chapterService.getAllChapters(true), // Force refresh to get new chapters
         ])
         
         setSubjects(subjectsData)
-        setChapters(chaptersData)
+        // Transform chapters to ensure they have the correct format
+        const transformedChapters = chaptersData.map((ch) => ({
+          id: ch.id,
+          name: ch.name || ch.title || '',
+          description: ch.description || '',
+          subject_id: ch.subject_id,
+        }))
+        setChapters(transformedChapters)
       } catch (err) {
         console.error('Error fetching data:', err)
         setError('Failed to load chapters. Please try again.')
-        hasFetchedRef.current = false // Reset on error to allow retry
       } finally {
         setLoading(false)
       }
@@ -115,6 +127,7 @@ export default function StudentChapters() {
         <ChapterList
           chapters={chapters}
           subjects={subjects}
+          selectedSubjectId={subjectIdParam ? Number(subjectIdParam) : undefined}
           onChapterClick={handleChapterClick}
           onSubjectFilter={handleSubjectFilter}
         />

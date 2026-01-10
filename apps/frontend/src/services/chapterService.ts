@@ -54,7 +54,11 @@ export const chapterService = {
   /**
    * Get all chapters for all subjects (helper method)
    */
-  async getAllChapters(): Promise<ChapterWithSubject[]> {
+  async getAllChapters(forceRefresh = false): Promise<ChapterWithSubject[]> {
+    if (forceRefresh) {
+      this.clearCache()
+    }
+
     if (chaptersCache) return chaptersCache
     if (chaptersPromise) return chaptersPromise
 

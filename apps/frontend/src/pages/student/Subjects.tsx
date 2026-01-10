@@ -14,20 +14,19 @@ export default function StudentSubjects() {
   const hasFetchedRef = useRef(false)
 
   useEffect(() => {
-    // One-time guard to prevent duplicate API calls
     if (hasFetchedRef.current) return
     hasFetchedRef.current = true
 
     const fetchSubjects = async () => {
       try {
         setLoading(true)
-        // Use getAllSubjects() which already includes chapters_count from backend
-        const data = await subjectService.getAllSubjects()
+        setError(null)
+        // Clear cache and force refresh to get latest data including new chapters
+        const data = await subjectService.getAllSubjects(true)
         setSubjects(data)
       } catch (err) {
         console.error('Error fetching subjects:', err)
         setError('Failed to load subjects. Please try again.')
-        hasFetchedRef.current = false // Reset on error to allow retry
       } finally {
         setLoading(false)
       }
@@ -37,8 +36,8 @@ export default function StudentSubjects() {
   }, [])
 
   const handleSubjectClick = (subject: Subject) => {
-    // Navigate to subject detail page
-    navigate(`/student/subjects/${subject.id}`)
+    // Navigate to chapters page filtered by this subject
+    navigate(`/student/chapters?subjectId=${subject.id}`)
   }
 
   if (loading) {
