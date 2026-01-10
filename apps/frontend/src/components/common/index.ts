@@ -13,6 +13,11 @@ export { ActivityItem } from './ActivityItem'
 export { default as ProtectedRoute } from './ProtectedRoute'
 export { default as UnauthorizedAnimation } from './UnauthorizedAnimation'
 export { default as NotFoundAnimation } from './NotFoundAnimation'
+export { default as HeroLottie } from './HeroLottie'
+export { default as StatLottie } from './StatLottie'
+export { default as IntroLottie } from './IntroLottie'
+export { default as BackgroundLottie } from './BackgroundLottie'
+export { default as CTALottie } from './CTALottie'
 
 // Types
 export type { ButtonVariant, ButtonSize } from './Button'
