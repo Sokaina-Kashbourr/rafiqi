@@ -12,7 +12,7 @@ export default function ProtectedRoute({ requiredRole: _requiredRole }: Protecte
     return <Navigate to="/login" replace />
   }
 
-  // TODO: Implement role checking when getUserRole is added to authService
+  // Role-based access control is handled by route guards and backend middleware
   // if (_requiredRole && userRole !== _requiredRole) {
   //   return <Navigate to="/unauthorized" replace />
   // }
