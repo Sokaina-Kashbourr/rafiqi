@@ -6,17 +6,18 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Question;
 use App\Models\Chapter;
+use Illuminate\Database\QueryException;
 
 class QuestionController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(string $subjectId, string $chaptertId)
+    public function index(string $subjectId, string $chapterId)
     {
-        $question = Chapter::with('question')->findOrFail($chaptertId);
+        $chapter = Chapter::with('questions')->findOrFail($chapterId);
 
-        return response()->json(['Question' => $question], 200);
+        return response()->json(['Question' => ['questions' => $chapter->questions]], 200);
     }
 
     /**
@@ -64,20 +65,30 @@ class QuestionController extends Controller
 
         $validated['options'] = json_encode($validated['options']);
 
-        // Save question
-        $question = Question::create([
-            'chapter_id'     => $validated['chapter_id']?? $chapterId,
-            'question_text'  => $validated['question_text'],
-            'question_type'  => $validated['question_type'],
-            'level'         => $validated['level'],
-            'options'       => $validated['options'], // JSON automatically casted
-            'correct_option' => $validated['correct_option'],
-        ]);
+        try {
+            // Save question
+            $question = Question::create([
+                'chapter_id'     => $validated['chapter_id']?? $chapterId,
+                'question_text'  => $validated['question_text'],
+                'question_type'  => $validated['question_type'],
+                'level'         => $validated['level'],
+                'options'       => $validated['options'], // JSON automatically casted
+                'correct_option' => $validated['correct_option'],
+            ]);
 
-        return response()->json([
-            'message' => 'Question created successfully',
-            'question' => $question,
-        ], 201);
+            return response()->json([
+                'message' => 'Question created successfully',
+                'question' => $question,
+            ], 201);
+        } catch (QueryException $e) {
+            // Handle duplicate entry error
+            if ($e->getCode() == 23000) {
+                return response()->json([
+                    'message' => 'A question with this text already exists in this chapter. Please modify the question text.',
+                ], 422);
+            }
+            throw $e;
+        }
     }
 
     /**
@@ -135,12 +146,22 @@ class QuestionController extends Controller
             }
         }
 
-        $question->update($validated);
+        try {
+            $question->update($validated);
 
-        return response()->json([
-            'message' => 'Question updated successfully',
-            'question' => $question,
-        ], 200);
+            return response()->json([
+                'message' => 'Question updated successfully',
+                'question' => $question,
+            ], 200);
+        } catch (QueryException $e) {
+            // Handle duplicate entry error
+            if ($e->getCode() == 23000) {
+                return response()->json([
+                    'message' => 'A question with this text already exists in this chapter. Please modify the question text.',
+                ], 422);
+            }
+            throw $e;
+        }
     }
 
     /**

@@ -9,37 +9,45 @@ use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
-
     /**
-     * Display the specified resource.
+     * Display the authenticated center's profile.
      */
-    public function show(string $id)
+    public function show()
     {
-        $center = Center::findOrFail($id);
-        return response()->json(['center' => $center], 200);
+        $user = auth()->user();
+        $center = Center::where('user_id', $user->id)
+            ->with('user')
+            ->firstOrFail();
+        
+        return response()->json([
+            'data' => [
+                'id' => $center->id,
+                'name' => $user->name,
+                'username' => $user->username,
+                'email' => $user->email,
+                'location' => $center->location,
+                'phone_number' => $center->phone_number,
+                'description' => $center->description,
+                'img_url' => $center->img_url,
+                'status' => $user->status,
+            ]
+        ], 200);
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Update the authenticated center's profile.
      */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(Request $request)
     {
         $request->validate([
             'description' => 'sometimes|nullable|string',
             'location'    => 'sometimes|string|max:500',
-            'phone_number'       => 'sometimes|string|max:13',
-            'image'       => 'sometimes|nullable|mimes:png,jpg|max:2048'
+            'phone_number' => 'sometimes|string|max:13',
+            'image'       => 'sometimes|nullable|mimes:png,jpg,jpeg|max:2048'
         ]);
 
-        $center = Center::findOrFail($id);
+        $user = auth()->user();
+        $center = Center::where('user_id', $user->id)->firstOrFail();
         $centerData = $request->except('image');
 
         if ($request->hasFile('image')) {
@@ -48,10 +56,9 @@ class ProfileController extends Controller
             
             $centerData['img_url'] = Storage::url($newPath);
 
-            // need the path relative to the 'public' disk root, which means removing the '/storage' prefix added by Storage::url()
+            // Delete old image if exists
             if ($center->img_url) {
                 $oldFilePath = str_replace('/storage/', '', $center->img_url);
-
                 if (Storage::disk('public')->exists($oldFilePath)) {
                     Storage::disk('public')->delete($oldFilePath);
                 }
@@ -61,21 +68,18 @@ class ProfileController extends Controller
         $center->update($centerData);
 
         return response()->json([
-            'message' => 'Center updated successfully',
-            'center'  => $centerData,
-        ], 200);
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        $center = Center::findOrFail($id);
-        $center->delete();
-
-        return response()->json([
-            'message' => 'Center deleted successfully',
+            'message' => 'Profile updated successfully',
+            'data' => [
+                'id' => $center->id,
+                'name' => $user->name,
+                'username' => $user->username,
+                'email' => $user->email,
+                'location' => $center->location,
+                'phone_number' => $center->phone_number,
+                'description' => $center->description,
+                'img_url' => $center->img_url,
+                'status' => $user->status,
+            ]
         ], 200);
     }
 }

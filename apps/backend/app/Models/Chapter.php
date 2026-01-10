@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Chapter extends Model
 {
     protected $fillable = [
-        'subject_id','order','title','description','video_url'
+        'subject_id','order','title','description'
     ];
 
     public function subject()

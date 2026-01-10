@@ -41,9 +41,14 @@ Route::prefix('center')->group(function () {
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function () {
     // Manage Students
     Route::get('/students', [StudentController::class, 'index']);
+    Route::get('/students/{id}', [StudentController::class, 'show']);
+    Route::put('/students/{id}', [StudentController::class, 'update']);
+    Route::delete('/students/{id}', [StudentController::class, 'destroy']);
 
     // Manage Centers
     Route::get('/centers', [CenterController::class, 'index']);
+    Route::get('/centers/{id}', [CenterController::class, 'show']);
+    Route::delete('/centers/{id}', [CenterController::class, 'destroy']);
     Route::post('/centers/{id}/approve', [CenterController::class, 'approve']);
     Route::post('/centers/{id}/block', [CenterController::class, 'block']);
 
@@ -67,14 +72,12 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
 
 // Center Routes
 Route::middleware(['auth:sanctum', 'center'])->prefix('center')->group(function () {
-    // Profile Management
-    Route::get('/profile/{id}', [CenterProfile::class, 'show']);
-    Route::put('/profile/{id}', [CenterProfile::class, 'update']);
-    Route::delete('/profile/{id}', [CenterProfile::class, 'destroy']);
+    // Profile Management (self-service)
+    Route::get('/profile', [CenterProfile::class, 'show']);
+    Route::put('/profile', [CenterProfile::class, 'update']);
 
     // Course Management
-    Route::get('/courses', [CourseController::class, 'index']);
-    Route::post('/courses', [CourseController::class, 'store']);
+    Route::apiResource('/courses', CourseController::class);
 });
 
 // Student Routes
