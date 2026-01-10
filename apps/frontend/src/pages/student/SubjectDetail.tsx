@@ -22,12 +22,12 @@ export default function StudentSubjectDetail() {
   const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const hasFetchedRef = useRef(false)
+  const lastFetchedIdRef = useRef<number | null>(null)
 
   useEffect(() => {
     if (!subjectId) return
-    if (hasFetchedRef.current) return
-    hasFetchedRef.current = true
+    if (lastFetchedIdRef.current === subjectId) return
+    lastFetchedIdRef.current = subjectId
 
     const fetchSubject = async () => {
       try {
@@ -62,13 +62,14 @@ export default function StudentSubjectDetail() {
           setError('Failed to load subject. Please try again.')
           setLoading(false)
         }
-        hasFetchedRef.current = false // Reset on error to allow retry
+        lastFetchedIdRef.current = null // Reset on error to allow retry
       } finally {
         // Loading is set in catch block
       }
     }
 
     fetchSubject()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subjectId])
 
   const handleChapterClick = (chapter: Chapter) => {
