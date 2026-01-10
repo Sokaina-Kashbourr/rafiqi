@@ -34,7 +34,7 @@ class UserSeeder extends Seeder
             [
                 'name' => 'Admin User',
                 'role' => 'admin',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('0'),
                 'status' => 'approve',
             ]
         );
