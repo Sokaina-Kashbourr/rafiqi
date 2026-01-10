@@ -35,6 +35,20 @@ export interface Stream {
   description?: string
 }
 
+export interface Center extends User {
+  status?: 'pending' | 'approve' | 'blocked'
+  location?: string
+  description?: string
+  phone_number?: string
+  center?: {
+    id: number
+    location?: string
+    description?: string
+    phone_number?: string
+    img_url?: string
+  }
+}
+
 export interface LoginCredentials {
   username: string
   password: string
@@ -43,9 +57,13 @@ export interface LoginCredentials {
 export interface RegisterData {
   name: string
   username: string
-  email: string
+  email?: string
   password: string
   stream?: 'science' | 'literature'
+  // Center specific
+  location?: string
+  phone_number?: string
+  description?: string
 }
 
 export interface AuthResponse {

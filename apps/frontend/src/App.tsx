@@ -3,6 +3,8 @@ import { DashboardLayout } from './components/layout/DashboardLayout'
 
 // Auth Pages
 import Login from './pages/auth/Login'
+import Register from './pages/auth/Register'
+import Landing from './pages/Landing'
 
 // Student Pages
 import StudentDashboard from './pages/student/Dashboard'
@@ -23,18 +25,27 @@ import NotFound from './pages/NotFound'
 
 // Admin Pages
 import AdminDashboard from './pages/admin/Dashboard'
-// Add other admin pages as placeholders for now
-const AdminSubjects = () => <DashboardLayout userRole="admin">Admin Subjects Page</DashboardLayout>
-const AdminChapters = () => <DashboardLayout userRole="admin">Admin Chapters Page</DashboardLayout>
-const AdminQuestions = () => <DashboardLayout userRole="admin">Admin Questions Page</DashboardLayout>
-const AdminStudents = () => <DashboardLayout userRole="admin">Admin Students Page</DashboardLayout>
-const AdminCenters = () => <DashboardLayout userRole="admin">Admin Centers Page</DashboardLayout>
-const AdminStatistics = () => <DashboardLayout userRole="admin">Admin Statistics Page</DashboardLayout>
+import AdminStudents from './pages/admin/Students'
+import EditStudent from './pages/admin/EditStudent'
+import AdminCenters from './pages/admin/Centers'
+import AddCenter from './pages/admin/AddCenter'
+import EditCenter from './pages/admin/EditCenter'
+import AdminSubjects from './pages/admin/Subjects'
+import AddSubject from './pages/admin/AddSubject'
+import EditSubject from './pages/admin/EditSubject'
+import AdminChapters from './pages/admin/Chapters'
+import AddChapter from './pages/admin/AddChapter'
+import EditChapter from './pages/admin/EditChapter'
+import AdminQuestions from './pages/admin/Questions'
+import AddQuestion from './pages/admin/AddQuestion'
+import EditQuestion from './pages/admin/EditQuestion'
 
 // Center Pages
 import CenterDashboard from './pages/center/Dashboard'
-const CenterCourses = () => <DashboardLayout userRole="center">Center Courses Page</DashboardLayout>
-const CenterProfile = () => <DashboardLayout userRole="center">Center Profile Page</DashboardLayout>
+import CenterCourses from './pages/center/Courses'
+import AddCourse from './pages/center/AddCourse'
+import EditCourse from './pages/center/EditCourse'
+import CenterProfile from './pages/center/Profile'
 
 function App() {
   // For now, default to student role - will be replaced with authentication later
@@ -43,11 +54,10 @@ function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
-        {/* Default route */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        
-        {/* Auth Routes */}
+        {/* Public Routes */}
+        <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         {/* Student Routes */}
         <Route path="/student/dashboard" element={<StudentDashboard />} />
@@ -68,15 +78,25 @@ function App() {
         {/* Admin Routes */}
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
         <Route path="/admin/subjects" element={<AdminSubjects />} />
+        <Route path="/admin/subjects/add" element={<AddSubject />} />
+        <Route path="/admin/subjects/:id/edit" element={<EditSubject />} />
         <Route path="/admin/chapters" element={<AdminChapters />} />
+        <Route path="/admin/chapters/add" element={<AddChapter />} />
+        <Route path="/admin/subjects/:subjectId/chapters/:chapterId/edit" element={<EditChapter />} />
         <Route path="/admin/questions" element={<AdminQuestions />} />
+        <Route path="/admin/questions/add" element={<AddQuestion />} />
+        <Route path="/admin/subjects/:subjectId/chapters/:chapterId/questions/:questionId/edit" element={<EditQuestion />} />
         <Route path="/admin/students" element={<AdminStudents />} />
+        <Route path="/admin/students/:id/edit" element={<EditStudent />} />
         <Route path="/admin/centers" element={<AdminCenters />} />
-        <Route path="/admin/statistics" element={<AdminStatistics />} />
+        <Route path="/admin/centers/add" element={<AddCenter />} />
+        <Route path="/admin/centers/:id/edit" element={<EditCenter />} />
 
         {/* Center Routes */}
         <Route path="/center/dashboard" element={<CenterDashboard />} />
         <Route path="/center/courses" element={<CenterCourses />} />
+        <Route path="/center/courses/add" element={<AddCourse />} />
+        <Route path="/center/courses/:id/edit" element={<EditCourse />} />
         <Route path="/center/profile" element={<CenterProfile />} />
 
         {/* Legacy dashboard route for backward compatibility */}

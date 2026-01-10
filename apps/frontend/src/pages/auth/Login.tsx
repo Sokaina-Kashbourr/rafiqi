@@ -1,8 +1,10 @@
 import { useState, FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { authService } from '@/services/auth'
 import { useToast } from '@/context/ToastContext'
+import { CTALottie } from '@/components/common'
 
 interface LoginFormData {
   username: string
@@ -66,12 +68,13 @@ export default function Login() {
     setErrors({})
 
     try {
-      const response = await authService.studentLogin({
+      // Try general login first (works for admin, student, center)
+      const response = await authService.login({
         username: formData.username,
         password: formData.password,
       })
 
-      if (response.token) {
+      if (response.token && response.user) {
         if (formData.rememberMe) {
           localStorage.setItem('rememberMe', 'true')
         }
@@ -83,13 +86,21 @@ export default function Login() {
         // Show welcome toast
         showToast(`Welcome back, ${userName}! ${greeting}`, 'success')
 
-        // Navigate to student dashboard
-        navigate('/student/dashboard')
+        // Navigate based on user role
+        const userRole = response.user?.role
+        if (userRole === 'admin') {
+          navigate('/admin/dashboard')
+        } else if (userRole === 'center') {
+          navigate('/center/dashboard')
+        } else {
+          navigate('/student/dashboard')
+        }
       }
     } catch (error: any) {
       console.error('Login error:', error)
+      const errorMessage = error.response?.data?.message || 'Invalid username or password'
       setErrors({
-        general: error.response?.data?.message || 'Invalid username or password',
+        general: errorMessage === 'wrong username or password' ? 'Invalid credentials' : errorMessage,
       })
     } finally {
       setIsLoading(false)
@@ -105,8 +116,36 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 p-4">
-      <div className="w-full max-w-sm">
-        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-lg p-6 space-y-6">
+      <div className="w-full max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          {/* Left Side - Lottie Animation */}
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.7 }}
+            className="hidden lg:block relative w-full h-[500px]"
+          >
+            <CTALottie className="w-full h-full" />
+          </motion.div>
+
+          {/* Right Side - Login Form */}
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.7 }}
+            className="w-full max-w-sm mx-auto lg:max-w-md"
+          >
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 shadow-lg p-6 space-y-6">
+          {/* Back to Home */}
+          <div className="text-center">
+            <button
+              onClick={() => navigate('/')}
+              className="text-sm text-gray-600 dark:text-gray-400 hover:text-yellow-600 dark:hover:text-yellow-400 transition-colors"
+            >
+              ← Back to Home
+            </button>
+          </div>
+
           {/* Header */}
           <div className="text-center space-y-2">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
@@ -251,12 +290,15 @@ export default function Login() {
               Don't have an account?{' '}
               <button
                 type="button"
+                onClick={() => navigate('/register')}
                 className="text-yellow-600 dark:text-yellow-400 hover:underline font-medium"
               >
                 Sign Up
               </button>
             </p>
           </div>
+            </div>
+          </motion.div>
         </div>
       </div>
     </div>

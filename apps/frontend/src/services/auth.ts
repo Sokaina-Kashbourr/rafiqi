@@ -7,6 +7,22 @@ import { centerService } from './centerService'
 import { courseService } from './courseService'
 
 export const authService = {
+  // General Authentication (for admin and other roles)
+  async login(credentials: LoginCredentials): Promise<AuthResponse> {
+    const response = await api.post<{ access_token: string; user: any }>('/login', credentials)
+    const { access_token, user } = response.data
+    if (access_token) {
+      localStorage.setItem('token', access_token)
+    }
+    if (user) {
+      localStorage.setItem('user', JSON.stringify(user))
+    }
+    return {
+      token: access_token,
+      user: user,
+    }
+  },
+
   // Student Authentication
   async studentLogin(credentials: LoginCredentials): Promise<AuthResponse> {
     const response = await api.post<AuthResponse>('/student/login', credentials)
