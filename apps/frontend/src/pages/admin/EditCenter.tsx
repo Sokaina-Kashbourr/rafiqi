@@ -71,54 +71,25 @@ export default function EditCenter() {
 
     setErrors({})
 
-    // Validation
-    const newErrors: {
-      name?: string
-      username?: string
-      email?: string
-      location?: string
-      phone_number?: string
-    } = {}
-    if (!formData.name.trim()) {
-      newErrors.name = 'Center name is required'
-    }
-    if (!formData.username.trim()) {
-      newErrors.username = 'Username is required'
-    }
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address'
-    }
-    if (!formData.location.trim()) {
-      newErrors.location = 'Location is required'
-    }
-    if (!formData.phone_number.trim()) {
-      newErrors.phone_number = 'Phone number is required'
-    }
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors)
+    // Only validate status since other fields are disabled and cannot be changed
+    // This is an edit form, so we only need to validate what can be changed
+    if (!formData.status) {
+      showToast('Please select a status', 'error')
       return
     }
 
     try {
       setLoading(true)
-      // Note: This assumes we have an update endpoint for admin
-      // For now, we'll update the status separately if it changed
+      // Update status if it changed
       const originalStatus = center?.status
       if (formData.status !== originalStatus) {
-        if (formData.status === 'approve') {
-          await adminCenterService.approveCenter(Number(id))
-        } else if (formData.status === 'blocked') {
-          await adminCenterService.blockCenter(Number(id))
-        }
+        await adminCenterService.updateCenterStatus(Number(id), formData.status)
+        showToast('Center status updated successfully', 'success')
+        navigate('/admin/centers')
+      } else {
+        // Status didn't change
+        showToast('No changes to save', 'info')
       }
-
-      // Update center profile (this would need a backend endpoint)
-      // For now, show a message that profile updates need to be done through the center's own profile
-      showToast('Center status updated successfully. Profile details can be updated by the center.', 'success')
-      navigate('/admin/centers')
     } catch (error: unknown) {
       console.error('Error updating center:', error)
       const errorMessage =
@@ -182,7 +153,7 @@ export default function EditCenter() {
                 <button
                   type="button"
                   onClick={() => setFormData({ ...formData, status: 'pending' })}
-                  className={`flex-1 min-w-[120px] px-4 py-3 rounded-lg font-medium transition-all ${
+                  className={`flex-1 min-w-[120px] px-4 py-3 rounded-lg font-medium transition-all cursor-pointer ${
                     formData.status === 'pending'
                       ? 'bg-yellow-500 dark:bg-yellow-600 text-white shadow-md'
                       : 'bg-yellow-50 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400 border-2 border-yellow-300 dark:border-yellow-700 hover:bg-yellow-100 dark:hover:bg-yellow-900/30'
@@ -193,7 +164,7 @@ export default function EditCenter() {
                 <button
                   type="button"
                   onClick={() => setFormData({ ...formData, status: 'approve' })}
-                  className={`flex-1 min-w-[120px] px-4 py-3 rounded-lg font-medium transition-all ${
+                  className={`flex-1 min-w-[120px] px-4 py-3 rounded-lg font-medium transition-all cursor-pointer ${
                     formData.status === 'approve'
                       ? 'bg-green-500 dark:bg-green-600 text-white shadow-md'
                       : 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border-2 border-green-300 dark:border-green-700 hover:bg-green-100 dark:hover:bg-green-900/30'
@@ -204,7 +175,7 @@ export default function EditCenter() {
                 <button
                   type="button"
                   onClick={() => setFormData({ ...formData, status: 'blocked' })}
-                  className={`flex-1 min-w-[120px] px-4 py-3 rounded-lg font-medium transition-all ${
+                  className={`flex-1 min-w-[120px] px-4 py-3 rounded-lg font-medium transition-all cursor-pointer ${
                     formData.status === 'blocked'
                       ? 'bg-red-500 dark:bg-red-600 text-white shadow-md'
                       : 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border-2 border-red-300 dark:border-red-700 hover:bg-red-100 dark:hover:bg-red-900/30'
@@ -221,20 +192,17 @@ export default function EditCenter() {
                 htmlFor="name"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
-                Center Name <span className="text-red-500">*</span>
+                Center Name
               </label>
               <input
                 type="text"
                 id="name"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className={`w-full px-4 py-2.5 border rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent ${
-                  errors.name
-                    ? 'border-red-500 dark:border-red-500'
-                    : 'border-gray-300 dark:border-gray-700'
-                }`}
+                className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 cursor-not-allowed"
                 placeholder="Enter center name"
                 disabled
+                readOnly
               />
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 Center name cannot be changed
@@ -247,20 +215,17 @@ export default function EditCenter() {
                 htmlFor="username"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
-                Username <span className="text-red-500">*</span>
+                Username
               </label>
               <input
                 type="text"
                 id="username"
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                className={`w-full px-4 py-2.5 border rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent ${
-                  errors.username
-                    ? 'border-red-500 dark:border-red-500'
-                    : 'border-gray-300 dark:border-gray-700'
-                }`}
+                className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 cursor-not-allowed"
                 placeholder="Enter username"
                 disabled
+                readOnly
               />
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 Username cannot be changed
@@ -273,20 +238,17 @@ export default function EditCenter() {
                 htmlFor="email"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
-                Email <span className="text-red-500">*</span>
+                Email
               </label>
               <input
                 type="email"
                 id="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className={`w-full px-4 py-2.5 border rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent ${
-                  errors.email
-                    ? 'border-red-500 dark:border-red-500'
-                    : 'border-gray-300 dark:border-gray-700'
-                }`}
+                className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-gray-100 cursor-not-allowed"
                 placeholder="Enter email address"
                 disabled
+                readOnly
               />
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 Email cannot be changed
@@ -299,20 +261,17 @@ export default function EditCenter() {
                 htmlFor="location"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
-                Location <span className="text-red-500">*</span>
+                Location
               </label>
               <input
                 type="text"
                 id="location"
                 value={formData.location}
                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                className={`w-full px-4 py-2.5 border rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent ${
-                  errors.location
-                    ? 'border-red-500 dark:border-red-500'
-                    : 'border-gray-300 dark:border-gray-700'
-                }`}
+                className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 cursor-not-allowed"
                 placeholder="Enter location"
                 disabled
+                readOnly
               />
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 Location can be updated by the center through their profile
@@ -325,20 +284,17 @@ export default function EditCenter() {
                 htmlFor="phone_number"
                 className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
               >
-                Phone Number <span className="text-red-500">*</span>
+                Phone Number
               </label>
               <input
                 type="tel"
                 id="phone_number"
                 value={formData.phone_number}
                 onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
-                className={`w-full px-4 py-2.5 border rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent ${
-                  errors.phone_number
-                    ? 'border-red-500 dark:border-red-500'
-                    : 'border-gray-300 dark:border-gray-700'
-                }`}
+                className="w-full px-4 py-2.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800 text-gray-500 dark:text-gray-400 cursor-not-allowed"
                 placeholder="Enter phone number"
                 disabled
+                readOnly
               />
               <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                 Phone number can be updated by the center through their profile

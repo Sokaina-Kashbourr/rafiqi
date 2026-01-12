@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { X, User, Mail, Phone, MapPin, School, BookOpen, Save } from 'lucide-react'
 import { authService } from '@/services/auth'
+import { useToast } from '@/context/ToastContext'
 import type { Student, Stream } from '@/types/auth.types'
 
 interface StudentProfileModalProps {
@@ -10,6 +11,7 @@ interface StudentProfileModalProps {
 }
 
 export default function StudentProfileModal({ isOpen, onClose, onUpdate }: StudentProfileModalProps) {
+  const { showToast } = useToast()
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -105,6 +107,7 @@ export default function StudentProfileModal({ isOpen, onClose, onUpdate }: Stude
         localStorage.setItem('user', JSON.stringify(user))
       }
 
+      showToast('Profile updated successfully', 'success')
       onUpdate?.()
       onClose()
     } catch (err: any) {

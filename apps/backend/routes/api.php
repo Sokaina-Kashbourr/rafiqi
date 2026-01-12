@@ -48,6 +48,7 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     // Manage Centers
     Route::get('/centers', [CenterController::class, 'index']);
     Route::get('/centers/{id}', [CenterController::class, 'show']);
+    Route::put('/centers/{id}', [CenterController::class, 'update']);
     Route::delete('/centers/{id}', [CenterController::class, 'destroy']);
     Route::post('/centers/{id}/approve', [CenterController::class, 'approve']);
     Route::post('/centers/{id}/block', [CenterController::class, 'block']);

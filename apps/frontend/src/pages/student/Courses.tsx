@@ -1,34 +1,41 @@
 import { useEffect, useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
-import { Skeleton } from '@/components/common'
+import { Skeleton, EmptyState, Button } from '@/components/common'
 import CourseList from '@/components/courses/CourseList'
 import { courseService } from '@/services/courseService'
 import { routes } from '@/constants/routes'
 import { useDebounce } from '@/hooks/useDebounce'
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import type { Course } from '@/types/course.types'
+import noDataIllustration from '@/assets/images/undraw_no-data_ig65.svg'
 
 export default function StudentCourses() {
   const navigate = useNavigate()
   const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState(true)
-  const [searchLoading, setSearchLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const debouncedSearch = useDebounce(searchQuery, 300)
   const hasFetchedRef = useRef(false)
   const isInitialMount = useRef(true)
+  const previousSearchRef = useRef<string>('')
 
   useEffect(() => {
     // One-time guard to prevent duplicate API calls on initial mount
     const isSearching = debouncedSearch && debouncedSearch.trim() !== ''
+    const wasSearching = previousSearchRef.current && previousSearchRef.current.trim() !== ''
+    const isClearingSearch = wasSearching && !isSearching
     
     // For initial load (no search), use the guard
-    if (!isSearching && hasFetchedRef.current) return
+    // But allow fetch if we're clearing a search
+    if (!isSearching && hasFetchedRef.current && !isClearingSearch) {
+      previousSearchRef.current = debouncedSearch
+      return
+    }
     
     // For searches, allow them but don't set the guard
-    if (!isSearching) {
+    if (!isSearching && !isClearingSearch) {
       hasFetchedRef.current = true
     }
 
@@ -38,9 +45,6 @@ export default function StudentCourses() {
         if (isInitialMount.current && !isSearching) {
           setLoading(true)
           isInitialMount.current = false
-        } else if (isSearching) {
-          // Show search loading overlay on cards only
-          setSearchLoading(true)
         }
         
         const data = await courseService.getAllCourses(debouncedSearch || undefined)
@@ -54,11 +58,11 @@ export default function StudentCourses() {
         }
       } finally {
         setLoading(false)
-        setSearchLoading(false)
       }
     }
 
     fetchCourses()
+    previousSearchRef.current = debouncedSearch
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch])
 
@@ -112,17 +116,24 @@ export default function StudentCourses() {
           </p>
           
           {/* Search Input */}
-          <div className="relative max-w-md">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Search className="h-5 w-5 text-gray-400" />
-            </div>
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
             <input
               type="text"
               placeholder="Search courses..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="block w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rafiq-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-10 py-2.5 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent"
             />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                title="Clear search"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -136,12 +147,27 @@ export default function StudentCourses() {
           </div>
         ) : (
           <div className="relative">
-            {searchLoading && (
-              <div className="absolute inset-0 bg-white/70 dark:bg-gray-950/70 backdrop-blur-sm z-10 flex items-center justify-center rounded-lg min-h-[200px]">
-                <p className="text-gray-500 dark:text-gray-400">Searching...</p>
-              </div>
+            {courses.length === 0 ? (
+              <EmptyState
+                className="py-12"
+                title={debouncedSearch ? 'No courses found' : 'No courses available'}
+                description={
+                  debouncedSearch
+                    ? 'Try a different keyword or clear the search.'
+                    : 'Courses will appear here once they are added.'
+                }
+                illustration={noDataIllustration}
+                action={
+                  debouncedSearch ? (
+                    <Button variant="outline" onClick={() => setSearchQuery('')}>
+                      Clear search
+                    </Button>
+                  ) : undefined
+                }
+              />
+            ) : (
+              <CourseList courses={courses} onCourseClick={handleCourseClick} />
             )}
-            <CourseList courses={courses} onCourseClick={handleCourseClick} />
           </div>
         )}
       </div>

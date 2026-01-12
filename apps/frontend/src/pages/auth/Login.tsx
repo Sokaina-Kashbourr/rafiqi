@@ -1,10 +1,10 @@
 import { useState, FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { authService } from '@/services/auth'
 import { useToast } from '@/context/ToastContext'
-import { CTALottie } from '@/components/common'
+import HeroLottie from '@/components/common/HeroLottie'
 
 interface LoginFormData {
   username: string
@@ -20,6 +20,7 @@ interface FormErrors {
 
 export default function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { showToast } = useToast()
   const [formData, setFormData] = useState<LoginFormData>({
     username: '',
@@ -86,14 +87,20 @@ export default function Login() {
         // Show welcome toast
         showToast(`Welcome back, ${userName}! ${greeting}`, 'success')
 
-        // Navigate based on user role
-        const userRole = response.user?.role
-        if (userRole === 'admin') {
-          navigate('/admin/dashboard')
-        } else if (userRole === 'center') {
-          navigate('/center/dashboard')
+        // Navigate to intended destination or default dashboard
+        const from = (location.state as { from?: string })?.from
+        if (from) {
+          navigate(from, { replace: true })
         } else {
-          navigate('/student/dashboard')
+          // Navigate based on user role
+          const userRole = response.user?.role
+          if (userRole === 'admin') {
+            navigate('/admin/dashboard', { replace: true })
+          } else if (userRole === 'center') {
+            navigate('/center/dashboard', { replace: true })
+          } else {
+            navigate('/student/dashboard', { replace: true })
+          }
         }
       }
     } catch (error: any) {
@@ -116,6 +123,20 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 p-4">
+      <style>{`
+        /* Hide browser's default password reveal button */
+        input[type="password"]::-webkit-credentials-auto-fill-button,
+        input[type="password"]::-webkit-strong-password-auto-fill-button {
+          display: none !important;
+          visibility: hidden !important;
+          opacity: 0 !important;
+          pointer-events: none !important;
+        }
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+          display: none !important;
+        }
+      `}</style>
       <div className="w-full max-w-6xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left Side - Lottie Animation */}
@@ -125,7 +146,7 @@ export default function Login() {
             transition={{ duration: 0.7 }}
             className="hidden lg:block relative w-full h-[500px]"
           >
-            <CTALottie className="w-full h-full" />
+            <HeroLottie className="w-full h-full" />
           </motion.div>
 
           {/* Right Side - Login Form */}
@@ -213,7 +234,11 @@ export default function Login() {
                   value={formData.password}
                   onChange={(e) => handleInputChange('password', e.target.value)}
                   disabled={isLoading}
+                  autoComplete="current-password"
                   className="w-full pl-10 pr-10 py-2 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-yellow-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  style={{
+                    WebkitTextSecurity: showPassword ? 'none' : 'disc',
+                  }}
                 />
                 <button
                   type="button"

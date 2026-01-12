@@ -42,4 +42,23 @@ class CenterController extends Controller
         $user->update(['status' => 'blocked']);
         return response()->json(['message' => 'Center blocked']);
     }
+
+    public function update($id, \Illuminate\Http\Request $request)
+    {
+        $user = User::findOrFail($id);
+        
+        $request->validate([
+            'status' => 'sometimes|in:pending,approve,blocked',
+        ]);
+
+        if ($request->has('status')) {
+            $user->update(['status' => $request->status]);
+        }
+
+        $user->load('center');
+        return response()->json([
+            'message' => 'Center updated successfully',
+            'data' => $user,
+        ]);
+    }
 }

@@ -403,6 +403,7 @@ export default function Register() {
                             studentErrors.password ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'
                           }`}
                           placeholder="Create a password (min 6 characters)"
+                          autoComplete="new-password"
                         />
                       </div>
                       {studentErrors.password && (
@@ -425,6 +426,7 @@ export default function Register() {
                             studentErrors.confirmPassword ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'
                           }`}
                           placeholder="Confirm your password"
+                          autoComplete="new-password"
                         />
                       </div>
                       {studentErrors.confirmPassword && (
@@ -570,6 +572,7 @@ export default function Register() {
                             centerErrors.password ? 'border-red-500' : 'border-gray-300 dark:border-gray-700'
                           }`}
                           placeholder="Create a password (min 6 characters)"
+                          autoComplete="new-password"
                         />
                       </div>
                       {centerErrors.password && (

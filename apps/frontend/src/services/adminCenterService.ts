@@ -66,5 +66,20 @@ export const adminCenterService = {
     await api.post(`/admin/centers/${id}/block`)
     this.clearCache()
   },
+
+  /**
+   * Update center status (for pending or other status changes)
+   */
+  async updateCenterStatus(id: number, status: 'pending' | 'approve' | 'blocked'): Promise<void> {
+    if (status === 'approve') {
+      await this.approveCenter(id)
+    } else if (status === 'blocked') {
+      await this.blockCenter(id)
+    } else if (status === 'pending') {
+      // For pending, we'll use a PUT request to update the status
+      await api.put(`/admin/centers/${id}`, { status: 'pending' })
+      this.clearCache()
+    }
+  },
 }
 

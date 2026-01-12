@@ -1,13 +1,9 @@
-import logoImage from '@/assets/images/logo_rafiq.png'
+import { BookOpen } from 'lucide-react'
 
 export const Logo = () => {
   return (
-    <div className="size-10 shrink-0 rounded-lg overflow-hidden shadow-sm">
-      <img
-        src={logoImage}
-        alt="RAFIQ Logo"
-        className="w-full h-full object-cover"
-      />
+    <div className="p-2 rounded-lg shrink-0" style={{ backgroundColor: 'rgba(245, 166, 35, 0.2)' }}>
+      <BookOpen className="h-5 w-5" style={{ color: '#F5A623' }} />
     </div>
   )
 }

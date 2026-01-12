@@ -80,6 +80,18 @@ export const authService = {
     return !!localStorage.getItem('token')
   },
 
+  // Get user role from localStorage
+  getUserRole(): 'student' | 'admin' | 'center' | null {
+    try {
+      const userStr = localStorage.getItem('user')
+      if (!userStr) return null
+      const user = JSON.parse(userStr)
+      return user?.role || null
+    } catch {
+      return null
+    }
+  },
+
   // Get token
   getToken(): string | null {
     return localStorage.getItem('token')

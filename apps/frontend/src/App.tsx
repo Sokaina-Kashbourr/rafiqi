@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { DashboardLayout } from './components/layout/DashboardLayout'
+import ProtectedRoute from './components/common/ProtectedRoute'
 
 // Auth Pages
 import Login from './pages/auth/Login'
@@ -60,44 +61,50 @@ function App() {
         <Route path="/register" element={<Register />} />
 
         {/* Student Routes */}
-        <Route path="/student/dashboard" element={<StudentDashboard />} />
-        <Route path="/student/subjects" element={<StudentSubjects />} />
-        <Route path="/student/subjects/:id" element={<StudentSubjectDetail />} />
-        <Route path="/student/chapters/:id/questions" element={<StudentChapterQuestions />} />
-        <Route path="/student/chapters/:id" element={<StudentChapterDetail />} />
-        <Route path="/student/chapters" element={<StudentChapters />} />
-        <Route path="/student/quizzes/create" element={<StudentQuizCreate />} />
-        <Route path="/student/quizzes/:id" element={<StudentQuizView />} />
-        <Route path="/student/quizzes" element={<StudentQuizzes />} />
-        <Route path="/student/results/:id" element={<StudentResultDetail />} />
-        <Route path="/student/results" element={<StudentResults />} />
-        <Route path="/student/centers" element={<StudentCenters />} />
-        <Route path="/student/courses" element={<StudentCourses />} />
-        <Route path="/student/courses/:id" element={<StudentCourseDetail />} />
+        <Route element={<ProtectedRoute requiredRole="student" />}>
+          <Route path="/student/dashboard" element={<StudentDashboard />} />
+          <Route path="/student/subjects" element={<StudentSubjects />} />
+          <Route path="/student/subjects/:id" element={<StudentSubjectDetail />} />
+          <Route path="/student/chapters/:id/questions" element={<StudentChapterQuestions />} />
+          <Route path="/student/chapters/:id" element={<StudentChapterDetail />} />
+          <Route path="/student/chapters" element={<StudentChapters />} />
+          <Route path="/student/quizzes/create" element={<StudentQuizCreate />} />
+          <Route path="/student/quizzes/:id" element={<StudentQuizView />} />
+          <Route path="/student/quizzes" element={<StudentQuizzes />} />
+          <Route path="/student/results/:id" element={<StudentResultDetail />} />
+          <Route path="/student/results" element={<StudentResults />} />
+          <Route path="/student/centers" element={<StudentCenters />} />
+          <Route path="/student/courses" element={<StudentCourses />} />
+          <Route path="/student/courses/:id" element={<StudentCourseDetail />} />
+        </Route>
 
         {/* Admin Routes */}
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/admin/subjects" element={<AdminSubjects />} />
-        <Route path="/admin/subjects/add" element={<AddSubject />} />
-        <Route path="/admin/subjects/:id/edit" element={<EditSubject />} />
-        <Route path="/admin/chapters" element={<AdminChapters />} />
-        <Route path="/admin/chapters/add" element={<AddChapter />} />
-        <Route path="/admin/subjects/:subjectId/chapters/:chapterId/edit" element={<EditChapter />} />
-        <Route path="/admin/questions" element={<AdminQuestions />} />
-        <Route path="/admin/questions/add" element={<AddQuestion />} />
-        <Route path="/admin/subjects/:subjectId/chapters/:chapterId/questions/:questionId/edit" element={<EditQuestion />} />
-        <Route path="/admin/students" element={<AdminStudents />} />
-        <Route path="/admin/students/:id/edit" element={<EditStudent />} />
-        <Route path="/admin/centers" element={<AdminCenters />} />
-        <Route path="/admin/centers/add" element={<AddCenter />} />
-        <Route path="/admin/centers/:id/edit" element={<EditCenter />} />
+        <Route element={<ProtectedRoute requiredRole="admin" />}>
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/subjects" element={<AdminSubjects />} />
+          <Route path="/admin/subjects/add" element={<AddSubject />} />
+          <Route path="/admin/subjects/:id/edit" element={<EditSubject />} />
+          <Route path="/admin/chapters" element={<AdminChapters />} />
+          <Route path="/admin/chapters/add" element={<AddChapter />} />
+          <Route path="/admin/subjects/:subjectId/chapters/:chapterId/edit" element={<EditChapter />} />
+          <Route path="/admin/questions" element={<AdminQuestions />} />
+          <Route path="/admin/questions/add" element={<AddQuestion />} />
+          <Route path="/admin/subjects/:subjectId/chapters/:chapterId/questions/:questionId/edit" element={<EditQuestion />} />
+          <Route path="/admin/students" element={<AdminStudents />} />
+          <Route path="/admin/students/:id/edit" element={<EditStudent />} />
+          <Route path="/admin/centers" element={<AdminCenters />} />
+          <Route path="/admin/centers/add" element={<AddCenter />} />
+          <Route path="/admin/centers/:id/edit" element={<EditCenter />} />
+        </Route>
 
         {/* Center Routes */}
-        <Route path="/center/dashboard" element={<CenterDashboard />} />
-        <Route path="/center/courses" element={<CenterCourses />} />
-        <Route path="/center/courses/add" element={<AddCourse />} />
-        <Route path="/center/courses/:id/edit" element={<EditCourse />} />
-        <Route path="/center/profile" element={<CenterProfile />} />
+        <Route element={<ProtectedRoute requiredRole="center" />}>
+          <Route path="/center/dashboard" element={<CenterDashboard />} />
+          <Route path="/center/courses" element={<CenterCourses />} />
+          <Route path="/center/courses/add" element={<AddCourse />} />
+          <Route path="/center/courses/:id/edit" element={<EditCourse />} />
+          <Route path="/center/profile" element={<CenterProfile />} />
+        </Route>
 
         {/* Legacy dashboard route for backward compatibility */}
         <Route path="/dashboard" element={<Navigate to={`/${defaultRole}/dashboard`} replace />} />
