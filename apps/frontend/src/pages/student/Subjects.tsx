@@ -21,8 +21,8 @@ export default function StudentSubjects() {
       try {
         setLoading(true)
         setError(null)
-        // Clear cache and force refresh to get latest data including new chapters
-        const data = await subjectService.getAllSubjects(true)
+        // Use cached data if available, otherwise fetch
+        const data = await subjectService.getAllSubjects()
         setSubjects(data)
       } catch (err) {
         console.error('Error fetching subjects:', err)
