@@ -107,6 +107,8 @@ Route::middleware(['auth:sanctum', 'student'])->prefix('student')->group(functio
     Route::get('/quizzes/{id}', [QuizController::class, 'show']);
     Route::post('/quizzes', [QuizController::class, 'store']);
     Route::post('/quizzes/{quiz}/submit', [QuizController::class, 'submit']);
+    Route::delete('/quizzes/{id}', [QuizController::class, 'destroy']);
+    Route::delete('/quizzes/{quiz}', [QuizController::class, 'destroy']);
 
     // Results
     Route::get('/results', [ResultController::class, 'index']);

@@ -31,4 +31,11 @@ export const quizService = {
     const response = await api.get<QuizWithQuestions>(`/student/quizzes/${id}`)
     return response.data
   },
+
+  /**
+   * Delete/Quit a quiz (remove it without saving)
+   */
+  async deleteQuiz(id: number): Promise<void> {
+    await api.delete(`/student/quizzes/${id}`)
+  },
 }

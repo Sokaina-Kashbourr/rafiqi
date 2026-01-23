@@ -257,4 +257,36 @@ class QuizController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Delete/Quit a quiz (only if in progress)
+     */
+    public function destroy($id): JsonResponse
+    {
+        $studentId = auth()->user()->student->id;
+        
+        $quiz = Quiz::where('id', $id)
+            ->where('student_id', $studentId)
+            ->first();
+
+        if (!$quiz) {
+            return response()->json([
+                'message' => 'Quiz not found or you do not have permission to delete it.'
+            ], 404);
+        }
+
+        // Only allow deletion if quiz is in progress
+        if ($quiz->status === 'submitted') {
+            return response()->json([
+                'message' => 'Cannot delete a submitted quiz.'
+            ], 403);
+        }
+
+        // Delete the quiz (cascade will handle quiz_questions)
+        $quiz->delete();
+
+        return response()->json([
+            'message' => 'Quiz deleted successfully.'
+        ], 200);
+    }
 }
