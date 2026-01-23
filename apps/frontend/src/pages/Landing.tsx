@@ -1,11 +1,12 @@
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Button } from '@/components/common'
-import { BookOpen, GraduationCap, Award, Users, ArrowRight } from 'lucide-react'
+import { BookOpen, GraduationCap, Award, Users, ArrowRight, CheckCircle2, Zap, BarChart3 } from 'lucide-react'
 import rafiqComponents from '@/assets/images/rafiq-components.svg'
 
 export default function Landing() {
   const navigate = useNavigate()
+
+  const hoverScale = { scale: 1.02 }
 
   const features = [
     {
@@ -29,6 +30,27 @@ export default function Landing() {
       description: 'Connect with verified educational centers offering specialized courses and guidance.',
     },
   ]
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1,
+      },
+    },
+  }
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: -10 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.5,
+      },
+    },
+  }
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#F6F7F7' }}>
@@ -82,11 +104,22 @@ export default function Landing() {
               transition={{ duration: 0.7 }}
               className="space-y-6 md:space-y-8"
             >
+              <motion.div
+                variants={containerVariants}
+                initial="hidden"
+                animate="visible"
+                className="text-left"
+              >
+                <motion.div variants={itemVariants} className="inline-flex items-center gap-2 bg-white px-3 md:px-4 py-2 rounded-full shadow-sm border border-rafiq-yellow-100">
+                  <span className="flex h-2 w-2 rounded-full bg-rafiq-green-500 animate-pulse"></span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-gray-500">The #1 High School Platform</span>
+                </motion.div>
+              </motion.div>
               <motion.h1
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.2 }}
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight text-white"
+                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight text-white text-left"
               >
                 Learn Better,<br />Achieve More
               </motion.h1>
@@ -124,16 +157,48 @@ export default function Landing() {
               transition={{ duration: 0.7, delay: 0.3 }}
               className="relative w-full h-[400px] sm:h-[500px] flex items-center justify-center"
             >
+              {/* Floating UI Elements around Mascot */}
+              <motion.div
+                animate={{ y: [-15, 15, -15] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute top-5 md:top-10 right-5 md:right-10 bg-white p-3 md:p-4 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] z-20 max-w-[130px] md:max-w-[150px] rotate-6"
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-rafiq-green-100 flex items-center justify-center text-rafiq-green-600">
+                    <CheckCircle2 size={14} strokeWidth={3} />
+                  </div>
+                  <span className="font-bold text-xs md:text-sm text-gray-800">Quiz Aced!</span>
+                </div>
+                <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
+                  <div className="h-full bg-rafiq-green-500 w-[90%]"></div>
+                </div>
+              </motion.div>
+
+              <motion.div
+                animate={{ y: [20, -10, 20] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                className="absolute bottom-16 md:bottom-20 left-0 bg-white p-3 md:p-4 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] z-20 -rotate-6"
+              >
+                <div className="flex items-center gap-2 md:gap-3">
+                  <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-rafiq-blue-100 flex items-center justify-center text-rafiq-blue-600">
+                    <BookOpen size={18} strokeWidth={3} />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 font-bold">Chapters</p>
+                    <p className="text-base md:text-lg font-black text-gray-900">2,500+</p>
+                  </div>
+                </div>
+              </motion.div>
+
               <motion.img
                 src={rafiqComponents}
                 alt="Rafiq Platform Dashboard"
                 className="w-full h-full object-contain drop-shadow-2xl"
                 animate={{
-                  y: [0, -10, 0],
-                  rotate: [0, 2, 0, -2, 0],
+                  y: [-10, 10, -10],
                 }}
                 transition={{
-                  duration: 4,
+                  duration: 4.5,
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
@@ -171,43 +236,86 @@ export default function Landing() {
           </motion.div>
 
           {/* White Cards with Rounded Corners and Soft Shadow */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
-            {features.map((feature, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, delay: index * 0.1 }}
-                className="rounded-2xl p-6 md:p-8 transition-all hover:shadow-lg"
-                style={{ 
-                  backgroundColor: '#FFFFFF',
-                  boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)'
-                }}
-              >
-                {/* Icon with Orange Accent and Subtle Circular Background */}
-                <div 
-                  className="mb-4 md:mb-6 inline-flex items-center justify-center w-16 h-16 rounded-full"
-                  style={{ backgroundColor: 'rgba(245, 166, 35, 0.1)' }}
-                >
-                  <div style={{ color: '#F5A623' }}>
-                    {feature.icon}
-                  </div>
-                </div>
-                <h3 
-                  className="text-lg sm:text-xl font-bold mb-3"
-                  style={{ color: '#1F2937' }}
-                >
-                  {feature.title}
-                </h3>
-                <p 
-                  className="text-sm sm:text-base leading-relaxed"
-                  style={{ color: '#6B7280' }}
-                >
-                  {feature.description}
-                </p>
-              </motion.div>
-            ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+            {/* Card 1: Quizzes (Large) */}
+          <motion.div
+            whileHover={hoverScale}
+            className="md:col-span-2 rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-8 lg:p-12 relative overflow-hidden shadow-xl flex flex-col justify-between group cursor-pointer min-h-[320px] md:min-h-[380px]"
+            style={{ backgroundColor: '#F5A623' }}
+          >
+            <div className="relative z-10 max-w-md">
+              <div className="w-10 h-10 md:w-12 md:h-12 bg-white/20 rounded-xl md:rounded-2xl flex items-center justify-center mb-4 md:mb-6 backdrop-blur-sm">
+                <Zap className="text-white h-5 w-5 md:h-6 md:w-6" />
+              </div>
+              <h3 className="text-2xl md:text-3xl font-extrabold text-white mb-3 md:mb-4">Interactive Quizzes</h3>
+              <p className="text-white/90 text-base md:text-lg font-medium leading-relaxed">
+                Test your knowledge with gamified quizzes that adapt to your level. Track your progress and master subjects faster than ever.
+              </p>
+            </div>
+
+            
+
+            {/* Pattern Overlay */}
+            <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(#fff 2px, transparent 2px)', backgroundSize: '30px 30px' }}></div>
+          </motion.div>
+
+          {/* Card 2: Stats (Tall) */}
+          <motion.div
+            whileHover={hoverScale}
+            className="md:row-span-2 bg-white rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-8 border-4 border-gray-100 relative overflow-hidden shadow-lg flex flex-col items-center text-center min-h-[400px] md:min-h-0"
+          >
+            <div className="w-full flex justify-between items-center mb-6 md:mb-8">
+              <span className="font-extrabold text-gray-400 text-sm">YOUR STATS</span>
+              <BarChart3 className="text-rafiq-green-500" />
+            </div>
+
+            <div className="relative w-36 h-36 md:w-48 md:h-48 mb-6 md:mb-8">
+              <svg className="w-full h-full transform -rotate-90">
+                <circle cx="50%" cy="50%" r="42%" stroke="#f3f4f6" strokeWidth="16" fill="transparent" />
+                <circle cx="50%" cy="50%" r="42%" stroke="#00A63E" strokeWidth="16" fill="transparent" strokeDasharray="552" strokeDashoffset="100" strokeLinecap="round" />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-4xl md:text-5xl font-black text-gray-900">88%</span>
+                <span className="text-sm font-bold text-gray-500">Average</span>
+              </div>
+            </div>
+
+            <h3 className="text-xl md:text-2xl font-extrabold text-gray-900 mb-2">Track Growth</h3>
+            <p className="text-gray-500 font-medium mb-6 md:mb-8 text-sm md:text-base">
+              Detailed analytics show exactly where you need to improve.
+            </p>
+
+
+          </motion.div>
+
+          {/* Card 3: Expert Centers (Small) */}
+          <motion.div
+            whileHover={hoverScale}
+            className="rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-8 flex flex-col justify-between relative overflow-hidden shadow-sm border border-gray-200 min-h-[200px]"
+            style={{ backgroundColor: '#F6F7F7' }}
+          >
+            <div>
+              <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center mb-3 md:mb-4" style={{ backgroundColor: 'rgba(245, 166, 35, 0.2)' }}>
+                <Users size={18} style={{ color: '#F5A623' }} />
+              </div>
+              <h3 className="text-lg md:text-xl font-extrabold text-gray-900 mb-2">Expert Centers</h3>
+              <p className="text-gray-600 text-sm font-medium">Connect with verified tutors and centers.</p>
+            </div>
+          </motion.div>
+
+          {/* Card 4: Library (Small) */}
+          <motion.div
+            whileHover={hoverScale}
+            className="bg-gray-900 rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-8 flex flex-col justify-between relative overflow-hidden shadow-xl min-h-[200px]"
+          >
+            <div className="z-10 relative">
+              <div className="w-9 h-9 md:w-10 md:h-10 bg-gray-700 rounded-xl flex items-center justify-center mb-3 md:mb-4 text-white">
+                <BookOpen size={18} />
+              </div>
+              <h3 className="text-lg md:text-xl font-extrabold text-white mb-2">Mega Library</h3>
+              <p className="text-gray-400 text-sm font-medium">Thousands of chapters and notes.</p>
+            </div>
+          </motion.div>
           </div>
         </div>
       </section>
