@@ -23,8 +23,19 @@ export const SidebarOption = ({
   const location = useLocation()
   // Check if current path matches exactly or starts with the menu path (for nested routes)
   const isSelected = location.pathname === path || location.pathname.startsWith(path + '/')
+  
+  // Check if we're currently in a quiz (quiz route pattern)
+  const isInQuiz = location.pathname.match(/^\/student\/quizzes\/\d+$/) !== null
 
-  const handleClick = () => {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // If in quiz and trying to navigate away, intercept and show quit modal
+    if (isInQuiz && path !== location.pathname) {
+      e.preventDefault()
+      e.stopPropagation()
+      // Trigger quit modal via custom event
+      window.dispatchEvent(new CustomEvent('show-quit-modal', { detail: { targetPath: path } }))
+      return false
+    }
     setSelected(title)
   }
 

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
-import { Button } from '@/components/common'
+import { Button, Modal } from '@/components/common'
 import NotFound from '@/pages/NotFound'
 import QuizTimer from '@/components/quizzes/QuizTimer'
 import QuizQuestion from '@/components/quizzes/QuizQuestion'
@@ -10,11 +10,12 @@ import { useQuizzes } from '@/hooks/useQuizzes'
 import { quizService } from '@/services/quizService'
 import type { Question, QuizAnswer, Result } from '@/types'
 import { routes } from '@/constants/routes'
-import { ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CheckCircle, X } from 'lucide-react'
 
 export default function QuizView() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const location = useLocation()
   const { submitQuiz, loading: submitting } = useQuizzes()
 
   const quizId = id ? parseInt(id, 10) : null
@@ -28,10 +29,115 @@ export default function QuizView() {
   const [showResultsModal, setShowResultsModal] = useState(false)
   const [quizResult, setQuizResult] = useState<Result | null>(null)
   const [quizCreatedAt, setQuizCreatedAt] = useState<string | null>(null)
+  const [showQuitModal, setShowQuitModal] = useState(false)
+  const [isQuitting, setIsQuitting] = useState(false)
+  const [shouldBlockNavigation, setShouldBlockNavigation] = useState(true)
+  const [pendingNavigation, setPendingNavigation] = useState<string | null>(null)
   const lastFetchedIdRef = useRef<number | null>(null)
+
+  // Listen for quit modal requests from navigation attempts
+  useEffect(() => {
+    const handleShowQuitModal = (event: CustomEvent) => {
+      const targetPath = (event.detail as { targetPath?: string })?.targetPath
+      if (targetPath) {
+        setPendingNavigation(targetPath)
+      }
+      setShowQuitModal(true)
+    }
+
+    window.addEventListener('show-quit-modal', handleShowQuitModal as EventListener)
+    return () => {
+      window.removeEventListener('show-quit-modal', handleShowQuitModal as EventListener)
+    }
+  }, [])
 
   // Quiz duration in minutes (default 60 minutes)
   const QUIZ_DURATION = 60
+
+
+  // Intercept browser back/forward buttons
+  useEffect(() => {
+    if (!shouldBlockNavigation || !quizId) return
+
+    const handlePopState = () => {
+      if (shouldBlockNavigation) {
+        setShowQuitModal(true)
+        // Push current state back to prevent navigation
+        window.history.pushState(null, '', location.pathname)
+      }
+    }
+
+    // Add a state to detect back button
+    window.history.pushState(null, '', location.pathname)
+    window.addEventListener('popstate', handlePopState)
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState)
+    }
+  }, [shouldBlockNavigation, quizId, location.pathname])
+
+  // Handle browser close/refresh
+  useEffect(() => {
+    if (!shouldBlockNavigation) return
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = 'Are you sure you want to quit the quiz? Your progress will not be saved.'
+      return e.returnValue
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload)
+    }
+  }, [shouldBlockNavigation])
+
+  // Handle quit quiz
+  const handleQuitQuiz = async () => {
+    if (!quizId || isQuitting) return
+
+    try {
+      setIsQuitting(true)
+      await quizService.deleteQuiz(quizId)
+      
+      // Clear quiz data from session storage
+      sessionStorage.removeItem(`quiz_${quizId}`)
+      
+      // Allow navigation
+      setShouldBlockNavigation(false)
+      
+      // Navigate to the intended destination or quizzes page
+      if (pendingNavigation) {
+        // Use setTimeout to ensure navigation blocking is fully disabled
+        setTimeout(() => {
+          navigate(pendingNavigation)
+          setPendingNavigation(null)
+        }, 0)
+      } else {
+        navigate(routes.student.quizzes)
+      }
+    } catch (err: any) {
+      console.error('Error quitting quiz:', err)
+      setError(err?.response?.data?.message || 'Failed to quit quiz. Please try again.')
+      setIsQuitting(false)
+    }
+  }
+
+  // Handle quit confirmation
+  const handleQuitConfirm = () => {
+    setShowQuitModal(false)
+    handleQuitQuiz()
+  }
+
+  // Handle quit cancel
+  const handleQuitCancel = () => {
+    setShowQuitModal(false)
+    setPendingNavigation(null)
+    // Ensure we're still on the quiz page
+    if (location.pathname !== `/student/quizzes/${quizId}`) {
+      window.history.pushState(null, '', `/student/quizzes/${quizId}`)
+    }
+  }
 
   useEffect(() => {
     if (!quizId) {
@@ -272,6 +378,9 @@ export default function QuizView() {
       // Clear quiz data from session storage
       sessionStorage.removeItem(`quiz_${quizId}`)
       
+      // Disable navigation blocking after successful submission
+      setShouldBlockNavigation(false)
+      
       // Show results in modal instead of navigating
       setShowResultsModal(true)
     } catch (err: any) {
@@ -359,11 +468,22 @@ export default function QuizView() {
               <span>{answeredCount} answered</span>
             </div>
           </div>
-          <QuizTimer 
-            duration={QUIZ_DURATION} 
-            startTime={quizCreatedAt}
-            onTimeUp={handleTimeUp} 
-          />
+          <div className="flex items-center gap-3">
+            <QuizTimer 
+              duration={QUIZ_DURATION} 
+              startTime={quizCreatedAt}
+              onTimeUp={handleTimeUp} 
+            />
+            <Button
+              onClick={() => setShowQuitModal(true)}
+              variant="danger"
+              leftIcon={<X className="h-4 w-4" />}
+              disabled={isSubmitting || submitting || timeUp || isQuitting}
+              className="font-medium px-4 py-2 h-auto"
+            >
+              Quit Quiz
+            </Button>
+          </div>
         </div>
 
         {/* Progress Bar */}
@@ -478,6 +598,8 @@ export default function QuizView() {
           isOpen={showResultsModal}
           onClose={() => {
             setShowResultsModal(false)
+            // Allow navigation after results are shown
+            setShouldBlockNavigation(false)
             // Navigate back to quizzes page after closing
             navigate(routes.student.quizzes)
           }}
@@ -485,6 +607,37 @@ export default function QuizView() {
           quizId={quizId || undefined}
         />
       )}
+
+      {/* Quit Quiz Confirmation Modal */}
+      <Modal
+        isOpen={showQuitModal}
+        onClose={handleQuitCancel}
+        title="Quit Quiz?"
+        size="sm"
+      >
+        <div className="space-y-4">
+          <p className="text-gray-700 dark:text-gray-300">
+            Are you sure you want to quit this quiz? Your progress will not be saved and the quiz will be removed.
+          </p>
+          <div className="flex justify-end gap-3">
+            <Button
+              onClick={handleQuitCancel}
+              variant="outline"
+              disabled={isQuitting}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleQuitConfirm}
+              variant="danger"
+              isLoading={isQuitting}
+              disabled={isQuitting}
+            >
+              {isQuitting ? 'Quitting...' : 'Quit Quiz'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </DashboardLayout>
   )
 }
