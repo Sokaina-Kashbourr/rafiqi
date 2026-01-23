@@ -1,4 +1,3 @@
-import { ChevronDown } from 'lucide-react'
 import { Logo } from './Logo'
 
 interface SidebarTitleProps {
@@ -10,7 +9,7 @@ interface SidebarTitleProps {
 export const SidebarTitle = ({ open, userName, userPlan }: SidebarTitleProps) => {
   return (
     <div className="mb-6 border-b border-gray-200 dark:border-gray-800 pb-4">
-      <div className="flex cursor-pointer items-center justify-between rounded-md p-2 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800">
+      <div className="flex cursor-pointer items-center rounded-md p-2 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800">
         <div className="flex items-center gap-3">
           <Logo />
           {open && (
@@ -32,9 +31,6 @@ export const SidebarTitle = ({ open, userName, userPlan }: SidebarTitleProps) =>
             </div>
           )}
         </div>
-        {open && (
-          <ChevronDown className="h-4 w-4 text-gray-400 dark:text-gray-500" />
-        )}
       </div>
     </div>
   )

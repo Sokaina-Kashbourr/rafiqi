@@ -117,16 +117,6 @@ export default function StudentQuizzes() {
   return (
     <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
       <div className="w-full max-w-6xl mx-auto">
-        {/* Page Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-5xl font-bold tracking-tighter text-gray-900 dark:text-gray-100 mb-2">
-            Quizzes
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400">
-            Test your knowledge with customized quizzes
-          </p>
-        </div>
-
         {/* Take Quiz Section */}
         <div className="mb-8">
           <div className="bg-yellow-50 dark:bg-yellow-900/20 border-2 border-yellow-200 dark:border-yellow-800 rounded-xl p-8 shadow-lg">
