@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
-import { Button, Modal } from '@/components/common'
+import { Button, Modal, Skeleton } from '@/components/common'
 import QuizFormModal from '@/components/quizzes/QuizFormModal'
 import { resultService } from '@/services/resultService'
 import { routes } from '@/constants/routes'
@@ -207,8 +207,30 @@ export default function StudentQuizzes() {
           </h3>
           
           {loading ? (
-            <div className="text-center py-12">
-              <p className="text-gray-500 dark:text-gray-400">Loading quiz history...</p>
+            <div className="space-y-4">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="rounded-lg border-2 p-4 bg-gray-50 dark:bg-gray-800"
+                >
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-2">
+                        <Skeleton variant="rectangle" width="60px" height="32px" />
+                        <div className="flex-1">
+                          <Skeleton variant="text" width="150px" height="20px" className="mb-1" />
+                          <div className="flex items-center gap-4">
+                            <Skeleton variant="text" width="80px" height="16px" />
+                            <Skeleton variant="text" width="80px" height="16px" />
+                            <Skeleton variant="text" width="60px" height="16px" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <Skeleton variant="rectangle" width="120px" height="36px" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : results.length === 0 ? (
             <div className="text-center py-12">

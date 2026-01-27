@@ -52,6 +52,19 @@ class AuthController extends Controller
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
+        // Check if account is blocked
+        if ($user->status === 'blocked') {
+            return response()->json(['message' => 'Your account is suspended.'], 403);
+        }
+
+        // Check if account is pending approval
+        if ($user->status === 'pending') {
+            return response()->json([
+                'message' => 'Your account is pending approval. Please wait for administrator approval before logging in.'
+            ], 403);
+        }
+
+        // Ensure account is approved
         if ($user->status !== 'approve') {
             return response()->json(['message' => 'Account not approved'], 403);
         }

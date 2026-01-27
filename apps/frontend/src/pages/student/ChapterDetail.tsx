@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
-import { Button } from '@/components/common'
+import { Button, Skeleton } from '@/components/common'
 import NotFound from '@/pages/NotFound'
 import { ChevronRight, HelpCircle, Video, ExternalLink } from 'lucide-react'
 import { chapterService } from '@/services/chapterService'
@@ -61,8 +61,60 @@ export default function StudentChapterDetail() {
   if (loading) {
     return (
       <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="animate-spin rounded-full border-4 border-gray-300 border-t-yellow-600 h-12 w-12"></div>
+        <div className="w-full">
+          {/* Breadcrumb Skeleton */}
+          <nav className="mb-6 flex items-center space-x-2">
+            <Skeleton variant="text" width="80px" height="20px" />
+            <Skeleton variant="rectangle" width="16px" height="16px" />
+            <Skeleton variant="text" width="100px" height="20px" />
+            <Skeleton variant="rectangle" width="16px" height="16px" />
+            <Skeleton variant="text" width="120px" height="20px" />
+          </nav>
+
+          {/* Page Header Skeleton */}
+          <div className="mb-8">
+            <Skeleton variant="text" width="300px" height="48px" className="mb-2" />
+            <Skeleton variant="text" width="500px" height="24px" />
+          </div>
+
+          {/* Separator */}
+          <hr className="border-gray-200 dark:border-gray-800 my-8" />
+
+          {/* Questions Section Skeleton */}
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-4">
+              <Skeleton variant="rectangle" width="24px" height="24px" />
+              <Skeleton variant="text" width="150px" height="32px" />
+            </div>
+            <div className="max-w-md">
+              <div className="p-6 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+                <div className="space-y-4">
+                  <Skeleton variant="rectangle" width="48px" height="48px" />
+                  <Skeleton variant="text" width="200px" height="24px" />
+                  <Skeleton variant="text" width="100%" height="20px" />
+                  <Skeleton variant="rectangle" width="100%" height="40px" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Video Section Skeleton */}
+          <hr className="border-gray-200 dark:border-gray-800 my-8" />
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-4">
+              <Skeleton variant="rectangle" width="24px" height="24px" />
+              <Skeleton variant="text" width="100px" height="32px" />
+            </div>
+            <div className="p-6 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900">
+              <div className="flex items-center justify-between">
+                <div className="flex-1">
+                  <Skeleton variant="text" width="150px" height="24px" className="mb-2" />
+                  <Skeleton variant="text" width="100px" height="20px" />
+                </div>
+                <Skeleton variant="rectangle" width="24px" height="24px" />
+              </div>
+            </div>
+          </div>
         </div>
       </DashboardLayout>
     )

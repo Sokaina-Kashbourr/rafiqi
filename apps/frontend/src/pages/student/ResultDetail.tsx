@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
-import { Button } from '@/components/common'
+import { Button, Skeleton } from '@/components/common'
 import QuizResults from '@/components/quizzes/QuizResults'
 import QuizQuestion from '@/components/quizzes/QuizQuestion'
 import { resultService } from '@/services/resultService'
@@ -63,8 +63,58 @@ export default function ResultDetail() {
   if (loading) {
     return (
       <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="animate-spin rounded-full border-4 border-gray-300 border-t-yellow-600 h-12 w-12"></div>
+        <div className="w-full max-w-6xl mx-auto">
+          {/* Back Button Skeleton */}
+          <div className="mb-6">
+            <Skeleton variant="rectangle" width="150px" height="40px" />
+          </div>
+
+          {/* Results Summary Skeleton */}
+          <div className="mb-8 p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+            <div className="space-y-4">
+              <Skeleton variant="text" width="200px" height="32px" />
+              <div className="grid grid-cols-3 gap-4">
+                <Skeleton variant="card" width="100%" height="120px" />
+                <Skeleton variant="card" width="100%" height="120px" />
+                <Skeleton variant="card" width="100%" height="120px" />
+              </div>
+            </div>
+          </div>
+
+          {/* Review Section Skeleton */}
+          <div className="mt-8">
+            <Skeleton variant="text" width="250px" height="32px" className="mb-6" />
+
+            {/* Question Navigation Skeleton */}
+            <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+              <div className="flex flex-wrap gap-2">
+                {Array.from({ length: 10 }).map((_, index) => (
+                  <Skeleton key={index} variant="rectangle" width="40px" height="40px" />
+                ))}
+              </div>
+            </div>
+
+            {/* Question Card Skeleton */}
+            <div className="mb-6 p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+              <div className="space-y-4">
+                <Skeleton variant="text" width="150px" height="24px" />
+                <Skeleton variant="text" width="100%" height="28px" />
+                <Skeleton variant="text" width="80%" height="28px" />
+                <div className="space-y-3 mt-6">
+                  <Skeleton variant="rectangle" width="100%" height="60px" />
+                  <Skeleton variant="rectangle" width="100%" height="60px" />
+                  <Skeleton variant="rectangle" width="100%" height="60px" />
+                  <Skeleton variant="rectangle" width="100%" height="60px" />
+                </div>
+              </div>
+            </div>
+
+            {/* Navigation Buttons Skeleton */}
+            <div className="flex items-center justify-between gap-4">
+              <Skeleton variant="rectangle" width="120px" height="40px" />
+              <Skeleton variant="rectangle" width="120px" height="40px" />
+            </div>
+          </div>
         </div>
       </DashboardLayout>
     )

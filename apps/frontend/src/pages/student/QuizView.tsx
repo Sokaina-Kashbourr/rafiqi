@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
-import { Button, Modal } from '@/components/common'
+import { Button, Modal, Skeleton } from '@/components/common'
 import NotFound from '@/pages/NotFound'
 import QuizTimer from '@/components/quizzes/QuizTimer'
 import QuizQuestion from '@/components/quizzes/QuizQuestion'
@@ -404,8 +404,61 @@ export default function QuizView() {
   if (loading) {
     return (
       <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="animate-spin rounded-full border-4 border-gray-300 border-t-yellow-600 h-12 w-12"></div>
+        <div className="w-full max-w-6xl mx-auto">
+          {/* Header Skeleton */}
+          <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="flex-1">
+              <Skeleton variant="text" width="150px" height="32px" className="mb-2" />
+              <div className="flex items-center gap-4">
+                <Skeleton variant="text" width="120px" height="20px" />
+                <Skeleton variant="text" width="100px" height="20px" />
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Skeleton variant="rectangle" width="120px" height="40px" />
+              <Skeleton variant="rectangle" width="100px" height="40px" />
+            </div>
+          </div>
+
+          {/* Progress Bar Skeleton */}
+          <div className="mb-6">
+            <Skeleton variant="rectangle" width="100%" height="8px" />
+          </div>
+
+          {/* Question Navigation Skeleton */}
+          <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+            <div className="flex flex-wrap gap-2">
+              {Array.from({ length: 10 }).map((_, index) => (
+                <Skeleton key={index} variant="rectangle" width="40px" height="40px" />
+              ))}
+            </div>
+          </div>
+
+          {/* Question Card Skeleton */}
+          <div className="mb-6 p-6 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800">
+            <div className="space-y-4">
+              <Skeleton variant="text" width="150px" height="24px" />
+              <Skeleton variant="text" width="100%" height="28px" />
+              <Skeleton variant="text" width="80%" height="28px" />
+              <div className="space-y-3 mt-6">
+                <Skeleton variant="rectangle" width="100%" height="60px" />
+                <Skeleton variant="rectangle" width="100%" height="60px" />
+                <Skeleton variant="rectangle" width="100%" height="60px" />
+                <Skeleton variant="rectangle" width="100%" height="60px" />
+              </div>
+            </div>
+          </div>
+
+          {/* Navigation Buttons Skeleton */}
+          <div className="flex items-center justify-between gap-4">
+            <Skeleton variant="rectangle" width="120px" height="40px" />
+            <Skeleton variant="rectangle" width="120px" height="40px" />
+          </div>
+
+          {/* Submit Button Skeleton */}
+          <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-800">
+            <Skeleton variant="rectangle" width="100%" height="48px" />
+          </div>
         </div>
       </DashboardLayout>
     )

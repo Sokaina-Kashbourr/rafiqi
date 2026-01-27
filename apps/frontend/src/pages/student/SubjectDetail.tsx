@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { ChapterCard } from '@/components/chapters/ChapterCard'
 import CourseList from '@/components/courses/CourseList'
+import { Skeleton } from '@/components/common'
 import NotFound from '@/pages/NotFound'
 import { BookOpen, GraduationCap } from 'lucide-react'
 import { subjectService } from '@/services/subjectService'
@@ -85,8 +86,41 @@ export default function StudentSubjectDetail() {
   if (loading) {
     return (
       <DashboardLayout userRole="student" userName="Student Name Here" userPlan="Student Plan">
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="animate-spin rounded-full border-4 border-gray-300 border-t-yellow-600 h-12 w-12"></div>
+        <div className="w-full">
+          {/* Page Header Skeleton */}
+          <div className="mb-8">
+            <Skeleton variant="text" width="300px" height="48px" className="mb-2" />
+            <Skeleton variant="text" width="400px" height="24px" />
+          </div>
+
+          {/* Chapters Section Skeleton */}
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-4">
+              <Skeleton variant="rectangle" width="24px" height="24px" />
+              <Skeleton variant="text" width="150px" height="32px" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              {Array.from({ length: 8 }).map((_, index) => (
+                <Skeleton key={index} variant="card" width="100%" height="200px" />
+              ))}
+            </div>
+          </div>
+
+          {/* Separator */}
+          <hr className="border-gray-200 dark:border-gray-800 my-8" />
+
+          {/* Courses Section Skeleton */}
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-4">
+              <Skeleton variant="rectangle" width="24px" height="24px" />
+              <Skeleton variant="text" width="200px" height="32px" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <Skeleton key={index} variant="card" width="100%" height="250px" />
+              ))}
+            </div>
+          </div>
         </div>
       </DashboardLayout>
     )

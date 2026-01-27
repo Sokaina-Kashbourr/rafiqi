@@ -26,10 +26,18 @@ class AuthController extends Controller
             ],401);
         }
 
-        // if user is blocked before logging in
+        // Check if user is blocked before logging in
         if ($user->status === 'blocked') {
             return response()->json(['message' => 'Your account is suspended.'], 403);
         }
+
+        // Check if center account is pending approval
+        if ($user->role === 'center' && $user->status === 'pending') {
+            return response()->json([
+                'message' => 'Your account is pending approval. Please wait for administrator approval before logging in.'
+            ], 403);
+        }
+
         $token = $user->createToken('token')->plainTextToken;
 
         return response()->json([
