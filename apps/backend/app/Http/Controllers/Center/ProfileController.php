@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Center;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Center;
+use App\Models\Subject;
 use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
@@ -81,5 +82,16 @@ class ProfileController extends Controller
                 'status' => $user->status,
             ]
         ], 200);
+    }
+
+    /**
+     * Get all subjects (for center to select when creating courses)
+     */
+    public function getSubjects()
+    {
+        $subjects = Subject::with('stream')
+            ->withCount('chapters')
+            ->get();
+        return response()->json(['subjects' => $subjects], 200);
     }
 }

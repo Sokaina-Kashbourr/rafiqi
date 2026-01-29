@@ -4,7 +4,7 @@
 
 import type { Subject } from './subject.types'
 
-export interface Center {
+export interface CenterData {
   id: number
   name: string
   email: string
@@ -24,7 +24,7 @@ export interface Course {
   start_date?: string
   end_date?: string
   status?: string
-  center?: Center
+  center?: CenterData
   subject?: Subject
 }
 

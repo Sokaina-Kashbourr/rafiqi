@@ -4,7 +4,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Button, Skeleton } from '@/components/common'
 import { ArrowLeft, GraduationCap } from 'lucide-react'
 import { centerCourseService } from '@/services/centerCourseService'
-import { adminSubjectService } from '@/services/adminSubjectService'
+import { centerSubjectService } from '@/services/centerSubjectService'
 import { useToast } from '@/context/ToastContext'
 import type { Subject } from '@/types/subject.types'
 
@@ -38,7 +38,7 @@ export default function AddCourse() {
     const fetchSubjects = async () => {
       try {
         setFetchingSubjects(true)
-        const data = await adminSubjectService.getAllSubjects()
+        const data = await centerSubjectService.getAllSubjects()
         setSubjects(data)
         if (data.length > 0) {
           setFormData((prev) => ({ ...prev, subjectId: data[0].id }))

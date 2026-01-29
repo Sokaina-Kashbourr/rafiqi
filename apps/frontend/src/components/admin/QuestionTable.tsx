@@ -109,11 +109,39 @@ export default function QuestionTable({ questions, onDelete, onEdit, subjectId, 
           {questions.map((question) => {
             const typeBadge = getTypeBadge(question.question_type)
             const levelBadge = getLevelBadge(question.level)
-            const options = Array.isArray(question.options) 
-              ? question.options 
-              : typeof question.options === 'string' 
-                ? JSON.parse(question.options) 
-                : []
+            
+            // Parse options correctly - handle both array and JSON string formats
+            let options: string[] = []
+            try {
+              if (Array.isArray(question.options)) {
+                options = question.options
+              } else if (typeof question.options === 'string') {
+                // Try to parse as JSON
+                let parsed: any = JSON.parse(question.options)
+                
+                // Handle double-encoded JSON (if parsed result is still a string)
+                if (typeof parsed === 'string') {
+                  try {
+                    parsed = JSON.parse(parsed)
+                  } catch {
+                    // If second parse fails, treat as single string option
+                    options = [parsed]
+                  }
+                }
+                
+                // Only set options if we have a valid array
+                if (Array.isArray(parsed)) {
+                  options = parsed
+                } else if (typeof parsed === 'string' && options.length === 0) {
+                  // If we still have a string and no options set, default to empty
+                  options = []
+                }
+              }
+            } catch (error) {
+              // If parsing fails, default to empty array
+              console.warn('Failed to parse options for question', question.id, error)
+              options = []
+            }
 
             return (
               <tr
@@ -139,7 +167,7 @@ export default function QuestionTable({ questions, onDelete, onEdit, subjectId, 
                   </Badge>
                 </td>
                 <td className="px-3 py-4 text-sm text-gray-600 dark:text-gray-400">
-                  {options.length} {options.length === 1 ? 'option' : 'options'}
+                  {Array.isArray(options) ? options.length : 0} {Array.isArray(options) && options.length === 1 ? 'option' : 'options'}
                 </td>
                 <td className="px-3 py-4 text-sm text-gray-600 dark:text-gray-400">
                   <span className="font-medium text-rafiq-green-600 dark:text-rafiq-green-400">

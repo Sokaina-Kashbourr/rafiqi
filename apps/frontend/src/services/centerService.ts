@@ -1,8 +1,8 @@
 import api from './api'
-import type { Center } from '@/types/course.types'
+import type { CenterData } from '@/types/course.types'
 
-let centersCache: Center[] | null = null
-let centersPromise: Promise<Center[]> | null = null
+let centersCache: CenterData[] | null = null
+let centersPromise: Promise<CenterData[]> | null = null
 
 export const centerService = {
   /**
@@ -17,11 +17,11 @@ export const centerService = {
    * Get all centers
    * Caches the base list (no search). Search queries bypass cache.
    */
-  async getAllCenters(search?: string, forceRefresh = false): Promise<Center[]> {
+  async getAllCenters(search?: string, forceRefresh = false): Promise<CenterData[]> {
     // If searching, always fetch fresh data
     if (search) {
       const params = { search }
-      const response = await api.get<Center[]>('/student/centers', { params })
+      const response = await api.get<CenterData[]>('/student/centers', { params })
       return response.data
     }
 
@@ -29,7 +29,7 @@ export const centerService = {
     if (centersCache && !forceRefresh) return centersCache
     if (centersPromise && !forceRefresh) return centersPromise
 
-    centersPromise = api.get<Center[]>('/student/centers')
+    centersPromise = api.get<CenterData[]>('/student/centers')
       .then((response) => {
         centersCache = response.data
         centersPromise = null
@@ -46,8 +46,8 @@ export const centerService = {
   /**
    * Get center by ID
    */
-  async getCenterById(id: number): Promise<Center> {
-    const response = await api.get<Center>(`/student/centers/${id}`)
+  async getCenterById(id: number): Promise<CenterData> {
+    const response = await api.get<CenterData>(`/student/centers/${id}`)
     return response.data
   },
 }

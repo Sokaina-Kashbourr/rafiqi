@@ -4,7 +4,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { centerService } from '@/services/centerService'
 import { routes } from '@/constants/routes'
 import CourseList from '@/components/courses/CourseList'
-import type { Center, Course } from '@/types/course.types'
+import type { CenterData, Course } from '@/types/course.types'
 import { Building2, MapPin, Phone, Mail, ArrowLeft, GraduationCap } from 'lucide-react'
 
 export default function StudentCenterDetail() {
@@ -12,7 +12,7 @@ export default function StudentCenterDetail() {
   const navigate = useNavigate()
   const centerId = id ? parseInt(id, 10) : null
   
-  const [center, setCenter] = useState<Center | null>(null)
+  const [center, setCenter] = useState<CenterData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 

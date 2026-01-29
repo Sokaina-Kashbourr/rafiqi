@@ -5,13 +5,13 @@ import { Skeleton, EmptyState, Button } from '@/components/common'
 import { centerService } from '@/services/centerService'
 import { routes } from '@/constants/routes'
 import { useDebounce } from '@/hooks/useDebounce'
-import type { Center } from '@/types/course.types'
+import type { CenterData } from '@/types/course.types'
 import { Building2, MapPin, Phone, Mail, Search, X } from 'lucide-react'
 import noDataIllustration from '@/assets/images/undraw_no-data_ig65.svg'
 
 export default function StudentCenters() {
   const navigate = useNavigate()
-  const [centers, setCenters] = useState<Center[]>([])
+  const [centers, setCenters] = useState<CenterData[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')

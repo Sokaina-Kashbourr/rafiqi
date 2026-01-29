@@ -3,6 +3,7 @@
  * Re-export all types from feature-specific type files
  */
 
+export * from './api.types'
 export * from './auth.types'
 export * from './subject.types'
 export * from './chapter.types'

@@ -76,6 +76,9 @@ Route::middleware(['auth:sanctum', 'center'])->prefix('center')->group(function 
     // Profile Management (self-service)
     Route::get('/profile', [CenterProfile::class, 'show']);
     Route::put('/profile', [CenterProfile::class, 'update']);
+    
+    // Get subjects for course creation
+    Route::get('/subjects', [CenterProfile::class, 'getSubjects']);
 
     // Course Management
     Route::apiResource('/courses', CourseController::class);
