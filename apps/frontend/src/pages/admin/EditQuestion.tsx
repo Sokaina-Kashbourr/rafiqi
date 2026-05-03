@@ -43,23 +43,38 @@ export default function EditQuestion() {
         const data = await adminQuestionService.getQuestionById(Number(questionId))
         setQuestion(data)
         
-        // Parse options if it's a string
+        // Parse options if it's a string or other format
         let optionsArray: string[] = []
-        if (Array.isArray(data.options)) {
-          optionsArray = data.options
-        } else if (typeof data.options === 'string') {
-          try {
-            optionsArray = JSON.parse(data.options)
-          } catch {
-            optionsArray = [data.options]
+        if (data.options) {
+          if (Array.isArray(data.options)) {
+            optionsArray = data.options.filter(opt => opt !== null && opt !== undefined)
+          } else if (typeof data.options === 'string') {
+            try {
+              const parsed = JSON.parse(data.options)
+              optionsArray = Array.isArray(parsed) ? parsed.filter(opt => opt !== null && opt !== undefined) : []
+            } catch {
+              // If parsing fails, try to use as single option
+              optionsArray = data.options.trim() ? [data.options] : []
+            }
+          } else {
+            // Log warning for unexpected format
+            console.warn('Question options is not an array or string:', data.options, 'for question ID:', data.id)
+            optionsArray = []
           }
+        }
+        
+        // Ensure we have at least 2 options for the form
+        if (optionsArray.length === 0) {
+          optionsArray = formData.question_type === 'tf' ? ['True', 'False'] : ['', '']
+        } else if (optionsArray.length < 2 && formData.question_type === 'tf') {
+          optionsArray = ['True', 'False']
         }
 
         setFormData({
           question_text: data.question_text || '',
           question_type: data.question_type || 'mcq',
           level: data.level || 'medium',
-          options: optionsArray.length > 0 ? optionsArray : ['', ''],
+          options: optionsArray,
           correct_option: data.correct_option || '',
         })
       } catch (error: unknown) {
@@ -83,29 +98,36 @@ export default function EditQuestion() {
     }
     setFormData((prev) => ({
       ...prev,
-      options: [...prev.options, ''],
+      options: Array.isArray(prev.options) ? [...prev.options, ''] : ['', ''],
     }))
   }
 
   const handleRemoveOption = (index: number) => {
+    if (!Array.isArray(formData.options)) {
+      return
+    }
     if (formData.question_type === 'tf' || formData.options.length <= 2) {
       return // T/F questions and minimum 2 options
     }
-    setFormData((prev) => ({
-      ...prev,
-      options: prev.options.filter((_, i) => i !== index),
-      correct_option: prev.correct_option === prev.options[index] ? '' : prev.correct_option,
-    }))
+    setFormData((prev) => {
+      const options = Array.isArray(prev.options) ? prev.options : []
+      return {
+        ...prev,
+        options: options.filter((_, i) => i !== index),
+        correct_option: prev.correct_option === options[index] ? '' : prev.correct_option,
+      }
+    })
   }
 
   const handleOptionChange = (index: number, value: string) => {
     setFormData((prev) => {
-      const newOptions = [...prev.options]
+      const options = Array.isArray(prev.options) ? prev.options : []
+      const newOptions = [...options]
       newOptions[index] = value
       return {
         ...prev,
         options: newOptions,
-        correct_option: prev.correct_option === prev.options[index] ? value : prev.correct_option,
+        correct_option: prev.correct_option === options[index] ? value : prev.correct_option,
       }
     })
   }
@@ -119,11 +141,14 @@ export default function EditQuestion() {
         correct_option: prev.correct_option === 'True' || prev.correct_option === 'False' ? prev.correct_option : '',
       }))
     } else {
-      setFormData((prev) => ({
-        ...prev,
-        question_type: 'mcq',
-        options: prev.options.length >= 2 ? prev.options : ['', ''],
-      }))
+      setFormData((prev) => {
+        const options = Array.isArray(prev.options) ? prev.options : []
+        return {
+          ...prev,
+          question_type: 'mcq',
+          options: options.length >= 2 ? options : ['', ''],
+        }
+      })
     }
   }
 
@@ -142,7 +167,8 @@ export default function EditQuestion() {
     if (!formData.question_text.trim()) {
       newErrors.question_text = 'Question text is required'
     }
-    const validOptions = formData.options.filter((opt) => opt.trim())
+    const options = Array.isArray(formData.options) ? formData.options : []
+    const validOptions = options.filter((opt) => opt && opt.trim())
     if (validOptions.length < 2) {
       newErrors.options = 'At least 2 options are required'
     }
@@ -319,7 +345,8 @@ export default function EditQuestion() {
                 )}
               </div>
               <div className="space-y-3">
-                {formData.options.map((option, index) => (
+                {Array.isArray(formData.options) && formData.options.length > 0 ? (
+                  formData.options.map((option, index) => (
                   <div key={index} className="flex items-center gap-2">
                     <input
                       type="text"
@@ -352,7 +379,14 @@ export default function EditQuestion() {
                       </button>
                     )}
                   </div>
-                ))}
+                  ))
+                ) : (
+                  <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+                    <p className="text-sm text-yellow-800 dark:text-yellow-200">
+                      <span className="font-semibold">Warning:</span> This question has no options. Please add options below.
+                    </p>
+                  </div>
+                )}
               </div>
               {errors.options && (
                 <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.options}</p>

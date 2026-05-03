@@ -24,7 +24,38 @@ export default function QuizQuestion({
   isCorrect,
 }: QuizQuestionProps) {
   const isMultipleChoice = question.question_type === 'mcq'
-  const options = question.options || []
+  
+  // Ensure options is always an array
+  let options: string[] = []
+  if (question.options) {
+    if (Array.isArray(question.options)) {
+      options = question.options
+    } else if (typeof question.options === 'string') {
+      // Try to parse if it's a JSON string
+      try {
+        const parsed = JSON.parse(question.options)
+        options = Array.isArray(parsed) ? parsed : []
+      } catch {
+        // If parsing fails, treat as single option or empty
+        options = []
+      }
+    } else {
+      // Log warning for unexpected format
+      console.warn('Question options is not an array:', question.options, 'for question ID:', question.id)
+      options = []
+    }
+  }
+  
+  // Debug logging
+  if (options.length === 0) {
+    console.warn('Question has no options:', {
+      questionId: question.id,
+      questionText: question.question_text,
+      rawOptions: question.options,
+      optionsType: typeof question.options,
+      isArray: Array.isArray(question.options)
+    })
+  }
 
   return (
     <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 md:p-8 shadow-sm">
@@ -64,7 +95,17 @@ export default function QuizQuestion({
 
       {/* Options */}
       <div className="space-y-3">
-        {options.map((option, index) => {
+        {options.length === 0 ? (
+          <div className="p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
+            <p className="text-sm text-yellow-800 dark:text-yellow-200">
+              <span className="font-semibold">Warning:</span> This question has no options available. Please contact support.
+            </p>
+            <p className="text-xs text-yellow-700 dark:text-yellow-300 mt-1">
+              Question ID: {question.id}
+            </p>
+          </div>
+        ) : (
+          options.map((option, index) => {
           const isSelected = selectedAnswer === option
           const isCorrectOption = showResult && correctAnswer === option
           const isWrongSelected = showResult && isSelected && !isCorrect && option !== correctAnswer
@@ -140,7 +181,8 @@ export default function QuizQuestion({
               </div>
             </button>
           )
-        })}
+        })
+        )}
       </div>
 
       {/* Explanation (shown in results) */}

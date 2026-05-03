@@ -22,7 +22,30 @@ export default function ChapterQuestions() {
         setLoading(true)
         const data = await chapterService.getChapterById(chapterId)
         setChapter(data)
-        setQuestions(data.questions || [])
+        
+        // Normalize questions options to ensure they're always arrays
+        const normalizedQuestions = (data.questions || []).map((question: Question) => {
+          let options: string[] = []
+          if (question.options) {
+            if (Array.isArray(question.options)) {
+              options = question.options
+            } else if (typeof question.options === 'string') {
+              try {
+                const parsed = JSON.parse(question.options)
+                options = Array.isArray(parsed) ? parsed : []
+              } catch {
+                options = []
+              }
+            }
+          }
+          
+          return {
+            ...question,
+            options: options
+          }
+        })
+        
+        setQuestions(normalizedQuestions)
       } catch (err) {
         console.error('Error fetching chapter:', err)
         setError('Failed to load questions. Please try again.')
@@ -121,7 +144,8 @@ export default function ChapterQuestions() {
                 </h2>
 
                 <div className="space-y-2">
-                  {question.options.map((option, optIndex) => (
+                  {Array.isArray(question.options) && question.options.length > 0 ? (
+                    question.options.map((option, optIndex) => (
                     <div
                       key={optIndex}
                       className={`p-3 rounded-lg border-2 ${
@@ -158,7 +182,14 @@ export default function ChapterQuestions() {
                         </span>
                       </div>
                     </div>
-                  ))}
+                    ))
+                  ) : (
+                    <div className="p-3 rounded-lg border-2 border-yellow-200 dark:border-yellow-800 bg-yellow-50 dark:bg-yellow-900/20">
+                      <p className="text-sm text-yellow-800 dark:text-yellow-200">
+                        <span className="font-semibold">Warning:</span> This question has no options available.
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

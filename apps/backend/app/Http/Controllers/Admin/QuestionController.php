@@ -97,7 +97,24 @@ class QuestionController extends Controller
     public function show(string $id)
     {
         $question = Question::findOrFail($id);
-        return response()->json(['question' => $question], 200);
+        
+        // Ensure options is always an array
+        $options = $question->options;
+        if (!is_array($options)) {
+            // If options is a JSON string, decode it
+            if (is_string($options)) {
+                $decoded = json_decode($options, true);
+                $options = is_array($decoded) ? $decoded : [];
+            } else {
+                $options = [];
+            }
+        }
+        
+        // Return question with ensured array options
+        $questionData = $question->toArray();
+        $questionData['options'] = $options;
+        
+        return response()->json(['question' => $questionData], 200);
     }
 
     /**

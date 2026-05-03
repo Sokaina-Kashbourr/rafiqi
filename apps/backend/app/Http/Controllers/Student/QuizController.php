@@ -158,12 +158,44 @@ class QuizController extends Controller
         }
 
         $questions = $quiz->questions->map(function($question) {
+            // Get raw attribute first, then apply cast manually
+            $rawOptions = $question->getAttributes()['options'] ?? null;
+            $options = [];
+            
+            if ($rawOptions !== null) {
+                // If it's already an array (from cast), use it
+                if (is_array($question->options)) {
+                    $options = $question->options;
+                } 
+                // If it's a JSON string, decode it
+                elseif (is_string($rawOptions)) {
+                    $decoded = json_decode($rawOptions, true);
+                    $options = is_array($decoded) ? $decoded : [];
+                }
+                // If it's already decoded but not array, try to convert
+                elseif (is_array($rawOptions)) {
+                    $options = $rawOptions;
+                }
+            }
+            
+            // Debug logging if options are empty
+            if (empty($options)) {
+                \Log::warning('Question has empty options', [
+                    'question_id' => $question->id,
+                    'question_text' => substr($question->question_text, 0, 50),
+                    'raw_options_type' => gettype($rawOptions),
+                    'raw_options' => $rawOptions,
+                    'casted_options_type' => gettype($question->options),
+                    'casted_options' => $question->options
+                ]);
+            }
+            
             return [
                 'id' => $question->id,
                 'question_text' => $question->question_text,
                 'question_type' => $question->question_type,
                 'level' => $question->level,
-                'options' => $question->options,
+                'options' => $options,
                 'correct_option' => $question->correct_option, // Include for reference
             ];
         });

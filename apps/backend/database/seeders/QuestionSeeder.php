@@ -89,7 +89,7 @@ class QuestionSeeder extends Seeder
             ],
             [
                 'chapter_id' => $algebraChapter->id,
-                'question_text' => 'حل المعادلة بالنسبة لـ y: 2y - 3 = 7',
+                'question_text' => 'حل المعادلة بالنسبة y: 2y - 3 = 7',
                 'question_type' => 'mcq',
                 'level' => 'medium',
                 'options' => ['y = 2', 'y = 5', 'y = 10', 'y = 14'],
@@ -203,7 +203,7 @@ class QuestionSeeder extends Seeder
             // True/False Questions
             [
                 'chapter_id' => $algebraChapter->id,
-                'question_text' => 'الجذر التربيعي لـ 16 هو ±4.',
+                'question_text' => 'الجذر التربيعي 16 هو ±4.',
                 'question_type' => 'tf',
                 'level' => 'medium',
                 'options' => ['صحيح', 'خطأ'],

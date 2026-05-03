@@ -57,7 +57,29 @@ class ChapterController extends Controller
         if ($chapter->subject->stream_id !== $student->stream_id) {
             return response()->json(['message' => 'Unauthorized'], 403);
         }
-        return response()->json($chapter);
+        
+        // Normalize questions options to ensure they're always arrays
+        $chapterData = $chapter->toArray();
+        if (isset($chapterData['questions']) && is_array($chapterData['questions'])) {
+            $chapterData['questions'] = array_map(function($question) {
+                $options = $question['options'] ?? null;
+                $normalizedOptions = [];
+                
+                if ($options !== null) {
+                    if (is_array($options)) {
+                        $normalizedOptions = $options;
+                    } elseif (is_string($options)) {
+                        $decoded = json_decode($options, true);
+                        $normalizedOptions = is_array($decoded) ? $decoded : [];
+                    }
+                }
+                
+                $question['options'] = $normalizedOptions;
+                return $question;
+            }, $chapterData['questions']);
+        }
+        
+        return response()->json($chapterData);
     }
 
     /**
